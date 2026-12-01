@@ -80,6 +80,10 @@
       padding: 9px 16px; border-radius: 9px; border: 1px solid var(--accent);
       transition: background .15s ease, color .15s ease;
     }
+    /* the two TTRPG cards: always 5 equal buttons in one row */
+    .links.five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .links.five .btn { padding: 9px 2px; font-size: .8rem; text-align: center; white-space: nowrap; }
+    @media (max-width: 420px) { .links.five { gap: 5px; } .links.five .btn { font-size: .72rem; padding: 8px 2px; } }
     .btn.primary { background: var(--accent); color: #0a0d14; }
     .btn.primary:hover { filter: brightness(1.1); }
     .btn.ghost { color: var(--accent); }
@@ -129,21 +133,17 @@
           <article class="card bleach">
             <p class="kicker">Bleach TTRPG</p>
             <h3>Spirit Pressure</h3>
-            <p class="desc">A Bleach-themed tabletop RPG built on D&amp;D 5e-style rules. Play a Soul Reaper, Quincy, Hollowborn or Fullbringer from level 1 to 20, with Reiatsu points and Kidō spells. Comes with a Player's Handbook (PDF and web), a GM Guide, an online character creator with ready-made sample characters, a Kidō reference, a fight simulator, two adventures (a level 1 to 2 intro and a level 5 one-shot) and a Roll20 kit with battle maps and tokens.</p>
+            <p class="desc">A Bleach tabletop RPG on D&amp;D 5e-style rules. Play a Soul Reaper, Quincy, Hollowborn or Fullbringer from level 1 to 20.</p>
             <ul class="tags">
               <li>5e-style</li>
               <li>4 classes</li>
               <li>Levels 1–20</li>
             </ul>
-            <div class="links">
+            <div class="links five">
               <a class="btn primary" data-fresh href="https://vindfoxy-alt.github.io/bleach-ttrpg-Spirit-pressure/" rel="noopener">Open site</a>
               <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/bleach-ttrpg-Spirit-pressure/handbook.html" rel="noopener">Handbook</a>
-              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/bleach-ttrpg-Spirit-pressure/creator.html" rel="noopener">Character Creator</a>
-              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/bleach-ttrpg-Spirit-pressure/samples.html" rel="noopener">Sample characters</a>
-              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/bleach-ttrpg-Spirit-pressure/simulator.html" rel="noopener">Fight Simulator</a>
-              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/bleach-ttrpg-Spirit-pressure/roll20.html" rel="noopener">Roll20 kit</a>
-              <a class="btn ghost" href="https://vindfoxy-alt.github.io/bleach-ttrpg-Spirit-pressure/Spirit_Pressure_Adventure_Last_Train.pdf" rel="noopener">Intro adventure</a>
-              <a class="btn ghost" href="https://vindfoxy-alt.github.io/bleach-ttrpg-Spirit-pressure/Spirit_Pressure_Adventure_Lantern_Night.pdf" rel="noopener">Lantern Night</a>
+              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/bleach-ttrpg-Spirit-pressure/creator.html" rel="noopener">Creator</a>
+              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/bleach-ttrpg-Spirit-pressure/simulator.html" rel="noopener">Simulator</a>
               <a class="btn ghost" href="https://github.com/vindfoxy-alt/bleach-ttrpg-Spirit-pressure" rel="noopener">Source</a>
             </div>
           </article>
@@ -151,14 +151,17 @@
           <article class="card trion">
             <p class="kicker">World Trigger TTRPG</p>
             <h3>World Trigger TTRPG</h3>
-            <p class="desc">A d20 tabletop RPG with its own system: hit locations, a shared Trion and wound pool, trigger classes and 3 vs 3 combat. Comes with books, a character creator and an online tabletop.</p>
+            <p class="desc">A World Trigger tabletop RPG with its own d20 system. Fight 3 vs 3 with triggers, Trion and hit locations.</p>
             <ul class="tags">
               <li>Own system</li>
               <li>Hit locations</li>
               <li>3 vs 3</li>
             </ul>
-            <div class="links">
-              <a class="btn primary" href="https://vindfoxy-alt.github.io/world-trigger-ttrpg-fanmade/" rel="noopener">Open site</a>
+            <div class="links five">
+              <a class="btn primary" data-fresh href="https://vindfoxy-alt.github.io/world-trigger-ttrpg-fanmade/" rel="noopener">Open site</a>
+              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/world-trigger-ttrpg-fanmade/files/Players_Handbook.pdf" rel="noopener">Handbook</a>
+              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/world-trigger-ttrpg-fanmade/files/Character_Creator_Offline.html" rel="noopener">Creator</a>
+              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/world-trigger-ttrpg-fanmade/files/Fight_Simulator.html" rel="noopener">Simulator</a>
               <a class="btn ghost" href="https://github.com/vindfoxy-alt/world-trigger-ttrpg-fanmade" rel="noopener">Source</a>
             </div>
           </article>
