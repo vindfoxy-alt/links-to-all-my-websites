@@ -83,6 +83,8 @@
     /* the two TTRPG cards: always 5 equal buttons in one row */
     .links.five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .links.five .btn { padding: 9px 2px; font-size: .8rem; text-align: center; white-space: nowrap; }
+    /* big text area on the two TTRPG cards (about 9 lines), even with short text */
+    @media (min-width: 640px) { .card.bleach p.desc, .card.trion p.desc { min-height: calc(1.6em * 9); } }
     @media (max-width: 420px) { .links.five { gap: 5px; } .links.five .btn { font-size: .72rem; padding: 8px 2px; } }
     .btn.primary { background: var(--accent); color: #0a0d14; }
     .btn.primary:hover { filter: brightness(1.1); }
