@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>winterfoxy – tabletop games and tools</title>
-  <meta name="description" content="Fan-made tabletop RPGs and tools by winterfoxy: Spirit Pressure (Bleach TTRPG), the World Trigger TTRPG, and Link Check.">
+  <meta name="description" content="Fan-made tabletop RPGs and tools by winterfoxy: Spirit Pressure (Bleach TTRPG), the World Trigger TTRPG, Beyond the Fog (Lord of the Mysteries TTRPG), and Link Check.">
   <meta property="og:title" content="winterfoxy – tabletop games and tools">
-  <meta property="og:description" content="Fan-made tabletop RPGs and tools: Spirit Pressure, the World Trigger TTRPG, and Link Check.">
+  <meta property="og:description" content="Fan-made tabletop RPGs and tools: Spirit Pressure, the World Trigger TTRPG, Beyond the Fog, and Link Check.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#090c12">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 30 160 65 100 100 40 65Z' fill='%2394e8ff'/%3E%3Cpath d='M40 65 100 100V170L40 135Z' fill='%232aa8cf'/%3E%3Cpath d='M100 100 160 65V135L100 170Z' fill='%231a6f93'/%3E%3C/svg%3E">
@@ -21,6 +21,7 @@
       --trion: #5ad1f5;
       --trion-deep: #1a6f93;
       --bleach: #ff8a3d;
+      --lotm: #b58cff;
       --tool: #8bd88b;
       --radius: 14px;
     }
@@ -68,6 +69,7 @@
     .card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
     .card.bleach { --accent: var(--bleach); }
     .card.trion { --accent: var(--trion); }
+    .card.lotm { --accent: var(--lotm); }
     .card.tool { --accent: var(--tool); }
 
     /* a faint drawing in the corner of each card, so every project looks different */
@@ -81,11 +83,13 @@
     .card:hover::after { opacity: .32; transform: rotate(-4deg) scale(1.04); }
     .card.bleach::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%23ff8a3d' stroke-linecap='round'%3E %3Cpath d='M40 210 C70 150 120 95 205 30' stroke-width='5'/%3E %3Cpath d='M44 206 C74 148 122 96 200 36' stroke-width='1.5' opacity='.6'/%3E %3Crect x='24' y='186' width='30' height='30' rx='4' transform='rotate%28-38 39 201%29' stroke-width='4'/%3E %3Cpath d='M14 236 L32 214' stroke-width='9'/%3E %3Cpath d='M17 231 l9 -1 M21 226 l9 -1 M25 221 l9 -1' stroke-width='2' opacity='.7'/%3E %3Cpath d='M90 200 C120 170 150 175 175 140 C190 118 215 112 232 96' stroke-width='2.5' opacity='.55'/%3E %3Cpath d='M120 228 C150 205 175 205 200 178 C212 165 226 160 238 152' stroke-width='2' opacity='.4'/%3E %3Cpath d='M150 236 C170 222 190 222 210 205' stroke-width='1.5' opacity='.3'/%3E %3C/svg%3E"); }
     .card.trion::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%235fd3f3' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M110 90 l45 -25.964999999999996 l45 25.964999999999996 l-45 25.964999999999996 z' /%3E%3Cpath d='M110 90 v51.92999999999999 l45 25.964999999999996 v-51.92999999999999' /%3E%3Cpath d='M200 90 v51.92999999999999 l-45 25.964999999999996' /%3E%3Cpath d='M60 150 l30 -17.31 l30 17.31 l-30 17.31 z' /%3E%3Cpath d='M60 150 v34.62 l30 17.31 v-34.62' /%3E%3Cpath d='M120 150 v34.62 l-30 17.31' /%3E%3Cpath d='M170 160 l25 -14.424999999999999 l25 14.424999999999999 l-25 14.424999999999999 z' /%3E%3Cpath d='M170 160 v28.849999999999998 l25 14.424999999999999 v-28.849999999999998' /%3E%3Cpath d='M220 160 v28.849999999999998 l-25 14.424999999999999' /%3E%3Cpath d='M150 40 l14 -8.078 l14 8.078 l-14 8.078 z' /%3E%3Cpath d='M150 40 v16.156 l14 8.078 v-16.156' /%3E%3Cpath d='M178 40 v16.156 l-14 8.078' /%3E %3Cpath d='M110 90 l45 26 l45 -26 M155 116 v52 M132 77 l45 26 M132 103 v52 M178 103 v52 M110 116 l45 26 l45 -26' stroke-width='1.2' opacity='.6'/%3E %3C/svg%3E"); }
+    .card.lotm::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%23b58cff' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M20 120 C60 60 180 60 220 120 C180 180 60 180 20 120Z' stroke-width='5'/%3E %3Ccircle cx='120' cy='120' r='34' stroke-width='5'/%3E %3Ccircle cx='120' cy='120' r='12' stroke-width='5'/%3E %3Cpath d='M120 20 V50 M60 36 L74 60 M180 36 L166 60' stroke-width='3' opacity='.6'/%3E %3C/svg%3E"); }
     .card.tool::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%2386d98b' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'%3E %3Cpath d='M120 22 L200 52 V118 C200 170 166 205 120 222 C74 205 40 170 40 118 V52 Z'/%3E %3Cpath d='M84 122 L110 148 L160 94' stroke-width='7'/%3E %3Cpath d='M120 40 L184 64 V118 C184 160 158 190 120 205' stroke-width='1.5' opacity='.5'/%3E %3C/svg%3E"); width: 130px; height: 130px; right: 20px; bottom: 20px; }
     @media (max-width: 639px) { .card::after { opacity: .09; width: 150px; height: 150px; } }
     /* a soft glow in each card's own colour */
     .card.bleach { background: radial-gradient(120% 70% at 100% 100%, rgba(255, 138, 61, .10), transparent 60%), linear-gradient(180deg, var(--panel-2), var(--panel)); }
     .card.trion { background: radial-gradient(120% 70% at 100% 100%, rgba(95, 211, 243, .10), transparent 60%), linear-gradient(180deg, var(--panel-2), var(--panel)); }
+    .card.lotm { background: radial-gradient(120% 70% at 100% 100%, rgba(181, 140, 255, .10), transparent 60%), linear-gradient(180deg, var(--panel-2), var(--panel)); }
     .card.tool { background: radial-gradient(120% 70% at 100% 100%, rgba(134, 217, 139, .08), transparent 60%), linear-gradient(180deg, var(--panel-2), var(--panel)); }
     .kicker { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; font-weight: 600; }
     .card h3 { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.25; }
@@ -102,7 +106,7 @@
     .links.five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .links.five .btn { padding: 9px 2px; font-size: .8rem; text-align: center; white-space: nowrap; }
     /* big text area on the two TTRPG cards (about 9 lines), even with short text */
-    @media (min-width: 640px) { .card.bleach p.desc, .card.trion p.desc { min-height: calc(1.6em * 9); } }
+    @media (min-width: 640px) { .card.bleach p.desc, .card.trion p.desc, .card.lotm p.desc { min-height: calc(1.6em * 9); } }
     @media (max-width: 420px) { .links.five { gap: 5px; } .links.five .btn { font-size: .72rem; padding: 8px 2px; } }
     .btn.primary { background: var(--accent); color: #0a0d14; }
     .btn.primary:hover { filter: brightness(1.1); }
@@ -186,6 +190,24 @@
             </div>
           </article>
 
+          <article class="card lotm">
+            <p class="kicker">Lord of the Mysteries TTRPG</p>
+            <h3>Beyond the Fog</h3>
+            <p class="desc">A Lord of the Mysteries tabletop RPG on D&amp;D 5e-style rules. Pick one of 22 Pathways and a Branch, climb the Sequences, and keep your Insanity under control.</p>
+            <ul class="tags">
+              <li>5e-style</li>
+              <li>22 Pathways</li>
+              <li>Insanity meter</li>
+            </ul>
+            <div class="links five">
+              <a class="btn primary" data-fresh href="https://vindfoxy-alt.github.io/lord-of-mystery/" rel="noopener">Open site</a>
+              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/lord-of-mystery/Beyond_the_Fog_Players_Handbook.pdf" rel="noopener">Handbook</a>
+              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/lord-of-mystery/creator.html" rel="noopener">Creator</a>
+              <a class="btn ghost" data-fresh href="https://vindfoxy-alt.github.io/lord-of-mystery/pathways.html" rel="noopener">Pathways</a>
+              <a class="btn ghost" href="https://github.com/vindfoxy-alt/lord-of-mystery" rel="noopener">Source</a>
+            </div>
+          </article>
+
         </div>
       </section>
 
@@ -212,7 +234,7 @@
     </main>
 
     <footer>
-      <p>Bleach and World Trigger projects are unofficial fan works and are not affiliated with their creators or publishers.</p>
+      <p>Bleach, World Trigger and Lord of the Mysteries projects are unofficial fan works and are not affiliated with their creators or publishers.</p>
       <p><a href="https://github.com/vindfoxy-alt" rel="noopener">github.com/vindfoxy-alt</a></p>
     </footer>
   </div>
