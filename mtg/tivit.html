@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tivit card finder</title>
+<meta name="claude:search" content="A searchable quick-reference for a Tivit, Seller of Secrets Esper Magic: The Gathering Commander deck built around making huge piles of Clue, Food and Treasure tokens and turning them into flying attackers or life drain. Type a word or tap a problem or need to see which cards answer it, grouped by mana value. Mark cards in play and a token counter works out how many tokens one Tivit trigger makes. Large, high-contrast text with links to each card on Scryfall.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quick, calm table-side lookup, readable mid-game on a phone
+   IDEA: the sphinx's ledger of secrets: how many votes, how many tokens
+   PICTURE: the live filter and the token counter in the sticky bar
+   COLOUR and TYPE: deep Esper blue-black ground, white cards, one clear blue accent; Atkinson Hyperlegible, large
+   LAYOUT: one column, token box, search and chips on top, results by mana value */
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f8,#0f131c);--card:light-dark(#ffffff,#182030);--ink:light-dark(#121722,#eef2f8);--soft:light-dark(#4f5a6e,#aab5c8);--line:light-dark(#d3d9e4,#2c3548);--acc:light-dark(#2d5fc4,#8db4ff);--chip:light-dark(#e4e9f2,#222b3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 60px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.back{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;margin:0 0 14px;border-radius:12px;background:var(--chip);color:var(--ink);font-weight:700;text-decoration:none}.back:hover{text-decoration:underline}
+.search{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 12px;border-bottom:2px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input{flex:1;font:inherit;font-size:20px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+#pl{flex:0 0 84px;font-weight:700;text-align:center}
+.lbl{font-weight:700;font-size:17px}
+.tok{flex:1 1 200px;font-size:22px;font-weight:700;color:var(--acc)}
+.tokd{margin:6px 0 0;font-size:16px;color:var(--soft)}
+input:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.clear{font:inherit;font-size:17px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:48px}
+.lab{font-size:15px;font-weight:700;color:var(--soft);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:17px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid transparent;background:var(--chip);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--bg);font-weight:700}
+.mv .chip{min-width:48px}
+</style>
+<a class="back" href="./">← All my decks</a>
+<h1>Tivit card finder</h1>
+<p class="sub">Tap a problem or type a word. Tivit votes when it enters or hits a player: every player votes, and you vote twice. Evidence makes a Clue, bribery makes a Treasure, so every vote is a token for you. Mark Manufactor, doublers and Panharmonicon as in play and the box below does the token math. Blue-edged cards trigger Tivit again.</p>
+<div class="search">
+ <div class="row"><span class="lbl">Players</span><input id="pl" type="number" inputmode="numeric" min="2" max="8" value="4" aria-label="Players in the game"><span class="tok" id="tok" aria-live="polite"></span></div>
+ <p class="tokd" id="tokd"></p>
+ <div class="row" style="margin-top:10px"><input id="q" type="search" placeholder="Search, e.g. flicker, drain, Clue" aria-label="Search cards"><button class="clear" id="clr">Clear</button></div>
+ <div class="lab">Problem to answer</div>
+ <div class="chips" id="prob"></div>
+ <div class="lab">What I need</div>
+ <div class="chips" id="need"></div>
+ <div class="lab">Mana value (X counts as 0)</div>
+ <div class="chips mv" id="mvs"></div>
+</div>
+<style>
+.count{margin:16px 0 4px;color:var(--soft);font-size:17px}
+.usebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 4px}.usebar .count{margin:0;flex:1}
+.mvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:26px 0 8px;font-size:26px;font-weight:700}
+.mvh small{font-size:16px;font-weight:400;color:var(--soft)}
+.cards{display:grid;gap:10px}
+.c{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start}
+.c.re{border-color:var(--acc)}
+.c.i{border-style:dashed}
+.use{grid-column:3;grid-row:1/span 3;align-self:center;font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;white-space:nowrap}
+.use[aria-pressed=true]{background:var(--soft);color:var(--bg);font-weight:700}
+.c.used{opacity:.5}.c.used .nm a{text-decoration:line-through}
+@media(max-width:600px){.c{grid-template-columns:auto 1fr}.use{grid-column:2;grid-row:auto;justify-self:start}}
+.dot{width:16px;height:16px;border-radius:50%;margin-top:8px;grid-row:span 2}
+.c a{font-size:21px;font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
+.note{grid-column:2;font-size:16px;color:var(--soft)}
+.nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.badge{font-size:15px;font-weight:700;padding:2px 10px;border-radius:999px;border:2px solid var(--line);color:var(--soft);white-space:nowrap}
+.badge.xb{border-color:var(--acc);color:var(--acc)}
+.k{background:linear-gradient(90deg,#f5edc9,#3d7ad8,#2a2530)}.e{background:#e8b500}.f{background:#1fa3a0}.o{background:#3b7dd8}.g{background:#e87a1e}.t{background:#3a9a3e}.d{background:#8a5cd6}.w{background:#d6438a}.r{background:#8a8f98}.n{background:#a0703a}.y{background:#d8423a}.p{background:#6b7a99}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px;color:var(--soft);margin:22px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.empty{padding:30px 0;color:var(--soft)}
+</style>
+<div class="usebar"><p class="count" id="count" aria-live="polite"></p><button class="chip" id="hideUsed" aria-pressed="false">Hide in play</button><button class="clear" id="resetUsed">Reset</button></div>
+<div id="out"></div>
+</div>
+<script>
+{
+const C={k:"Commander",e:"Token doubler",f:"Flicker Tivit",o:"Copy Tivit",g:"Double triggers",t:"Token maker",d:"Drain",w:"Win",r:"Mana",n:"Cards",y:"Removal",p:"Protect or counter"};
+// [mv, name, description, role, tags, note, kind]  kind: x = X spell, i = instant, s = sorcery
+const D=[
+[6,"Tivit, Seller of Secrets","Your commander. 6/6 flyer, ward 3. When it enters or hits a player, everyone votes: evidence = Clue, bribery = Treasure. You vote twice","k","token","4 players = 5 votes = 5 tokens before doublers."],
+[3,"Academy Manufactor","1/3. If you'd make a Clue, Food or Treasure, make one of each instead","e","double token","Every vote becomes 3 tokens."],
+[4,"Anointed Procession","If you'd make tokens, make twice as many","e","double token"],
+[5,"Mondrak, Glory Dominus","4/4 flyer. If you'd make tokens, make twice as many","e","double token","You can pay 2 life instead of each white/Phyrexian mana."],
+[5,"Exalted Sunborn","4/5 flyer, lifelink. If you'd make tokens, make twice as many","e","double token","Warp {1}{W}: cast it cheap, but it leaves at the end of the turn."],
+[5,"Elspeth, Storm Slayer","Planeswalker. Tokens are doubled. +1: a 1/1 Soldier. 0: +1/+1 counter and flying on your creatures. -3: destroy a creature with MV 3 or more","e","double token creature"],
+[2,"Erdwal Illuminator","1/3 flyer. The first time you investigate each turn, investigate again","t","token"],
+[1,"Ephemerate","Exile your creature, then return it. Rebound: it happens again next upkeep","f","retrigger flicker","Two Tivit votes for 1 mana.","i"],
+[1,"Cloudshift","Exile your creature, then return it","f","retrigger flicker","","i"],
+[2,"Charming Prince","2/2. Enters: choose scry 2, gain 3 life, or flicker another creature you own","f","retrigger flicker"],
+[3,"Ghostly Flicker","Exile two of your artifacts, creatures or lands, then return them","f","retrigger flicker","Tivit plus Ezrim or Thraben Inspector.","i"],
+[4,"Teleportation Circle","Your end step: flicker an artifact or creature you control","f","retrigger flicker","A Tivit vote every turn."],
+[4,"Thassa, Deep-Dwelling","Indestructible. Your end step: flicker another creature you own","f","retrigger flicker","A Tivit vote every turn."],
+[5,"Conjurer's Closet","Your end step: flicker a creature you control","f","retrigger flicker","A Tivit vote every turn."],
+[4,"Restoration Angel","3/4 flyer with flash. Enters: flicker a non-Angel creature you control","f","retrigger flicker","Flash it in at the end of an opponent's turn."],
+[3,"Soulherder","Your end step: flicker another creature you control. Grows when creatures are exiled","f","retrigger flicker"],
+[4,"Spark Double","Enters as a copy of your creature, not legendary, with a +1/+1 counter","o","retrigger copy","A second Tivit that stays."],
+[2,"Phantasmal Image","Enters as a copy of a creature","o","retrigger copy","A copy of Tivit votes first, then you keep only one Tivit."],
+[4,"Phyrexian Metamorph","Enters as a copy of an artifact or creature, and is also an artifact","o","retrigger copy","Pay 2 life instead of the blue mana."],
+[4,"Helm of the Host","Equip 5. Each combat on your turn: a token copy of the equipped creature, not legendary, with haste","o","retrigger copy","On Tivit: a new Tivit every turn, and it can attack right away."],
+[4,"Rite of Replication","A token copy of a creature. Kicker 5: five copies instead","o","retrigger copy","Kicked on Tivit: 5 votes at once.","s"],
+[3,"Cackling Counterpart","A token copy of your creature. Flashback {5}{U}","o","retrigger copy","","i"],
+[3,"Saw in Half","Destroy a creature. Its controller gets two token copies with half power and toughness","o","retrigger copy creature","On Tivit: two votes. Tivit can still go back to the command zone.","i"],
+[2,"Strionic Resonator","2, tap: copy a triggered ability you control","o","retrigger copy","Copy Tivit's vote."],
+[4,"Panharmonicon","Artifacts or creatures entering trigger your abilities an extra time","g","retrigger double","Tivit's enter vote happens twice."],
+[5,"Elesh Norn, Mother of Machines","4/7 vigilance. Your enter triggers happen twice. Opponents' enter triggers don't happen","g","retrigger double","Tivit's enter vote happens twice."],
+[1,"Thraben Inspector","1/2. Enters: investigate","t","token","Good to flicker with Tivit."],
+[5,"Ezrim, Agency Chief","5/5 flyer. Enters: investigate twice. 1, sacrifice an artifact: vigilance, lifelink or hexproof","t","token protect"],
+[4,"Alquist Proft, Master Sleuth","Enters: investigate. X+WUU, tap, sacrifice a Clue: draw X and gain X life","t","token draw"],
+[3,"Black Market Connections","Each main phase choose any: Treasure (lose 1), draw (lose 2), 3/2 creature (lose 3)","t","token draw ramp","A Treasure each turn = 3 tokens with Manufactor."],
+[3,"Smuggler's Share","Each end step: draw for each opponent who drew 2+ cards, Treasure for each who played 2+ lands","t","token draw"],
+[4,"Pitiless Plunderer","1/4. Another creature of yours dies: make a Treasure","t","token ramp","Animated tokens that die in combat give Treasures back."],
+[2,"Deadly Dispute","Sacrifice an artifact or creature: draw 2 and make a Treasure","t","token draw","Sacrifice a Food, get 3 tokens back with Manufactor.","i"],
+[4,"Mirkwood Bats","2/3 flyer. You make or sacrifice a token: each opponent loses 1","d","drain win","The token box shows how much it drains."],
+[2,"Marionette Apprentice","Fabricate 1. Your artifact or creature goes to a graveyard: each opponent loses 1","d","drain"],
+[1,"Disciple of the Vault","An artifact goes to a graveyard: target opponent loses 1","d","drain"],
+[6,"Marionette Master","Fabricate 3. Your artifact goes to a graveyard: target opponent loses life equal to its power","d","drain win","Take the counters: 4 power = 4 life per Clue, Food or Treasure you use."],
+[4,"Urza, Prince of Kroog","Artifact creatures get +2/+2. 6: token copy of your artifact that is also a 1/1 Soldier","w","pump win","Cyberdrive tokens become 6/6 flyers."],
+[4,"Urza, Lord High Artificer","Enters: Construct token (+1/+1 per artifact). Tap an artifact: add U. 5: play the top card free","r","ramp token","Every Clue and Food taps for mana."],
+[2,"Cranial Plating","Equipped creature gets +1/+0 per artifact you control. BB: attach it, even at instant speed","w","pump win","On Tivit: 21 commander damage in the air."],
+[6,"Cyberdrive Awakener","4/4 flyer. Your other artifact creatures fly. Enters: your noncreature artifacts become 4/4 until end of turn","w","win","Tokens made this turn can't attack without haste: use Akroma's Memorial or Time Sieve's extra turn."],
+[2,"Time Sieve","Tap, sacrifice five artifacts: take an extra turn","w","win","Bracket 3: use it only once per game."],
+[2,"Rise and Shine","Your noncreature artifact becomes a 0/0 creature with four +1/+1 counters. Overload {4}{U}{U}: all of them","w","win","Overloaded, it never wears off.","s"],
+[5,"Revel in Riches","An opponent's creature dies: Treasure. Your upkeep with 10+ Treasures: you win","w","win token"],
+[4,"Debt to the Deathless","Costs X+WWBB. Each opponent loses 2X, you gain that much","w","win drain","Pay X with Treasures. X = 20 beats a table at 40.","x"],
+[7,"Akroma's Memorial","Your creatures have flying, first strike, vigilance, trample, haste, and protection from black and red","w","win haste protect","Haste lets tokens attack the turn Cyberdrive animates them."],
+[1,"Sol Ring","Taps for 2 colorless","r","ramp"],
+[2,"Arcane Signet","Taps for one mana of any of your colors","r","ramp"],
+[2,"Talisman of Dominance","Taps for colorless, or blue or black (1 damage to you)","r","ramp"],
+[2,"Talisman of Hierarchy","Taps for colorless, or white or black (1 damage to you)","r","ramp"],
+[2,"Talisman of Progress","Taps for colorless, or white or blue (1 damage to you)","r","ramp"],
+[2,"Fellwar Stone","Taps for a color an opponent's land could make","r","ramp"],
+[2,"Mind Stone","Taps for 1 colorless. 1, tap, sacrifice: draw a card","r","ramp draw"],
+[3,"Phyrexian Arena","Draw an extra card each turn, lose 1 life","n","draw"],
+[1,"Swords to Plowshares","Exile a creature, its owner gains life","y","creature","","i"],
+[1,"Path to Exile","Exile a creature, its owner gets a basic land","y","creature","","i"],
+[3,"Generous Gift","Destroy any permanent, its controller gets a 3/3 Elephant","y","creature artifact enchantment planeswalker land","","i"],
+[3,"Anguished Unmaking","Exile any nonland permanent, you lose 3 life","y","creature artifact enchantment planeswalker","","i"],
+[2,"Infernal Grasp","Destroy a creature, you lose 2 life","y","creature","","i"],
+[4,"Bake into a Pie","Destroy a creature, make a Food","y","creature token","With Manufactor: Clue, Food and Treasure.","i"],
+[3,"Toxic Deluge","Pay X life: all creatures get -X/-X","y","wipe creature","Your Clues, Food and Treasures aren't creatures, so they survive.","s"],
+[6,"Austere Command","Choose two: destroy all artifacts, all enchantments, creatures MV 3 or less, or creatures MV 4 or more","y","wipe creature artifact enchantment","Never pick artifacts: that's your whole board.","s"],
+[2,"Counterspell","Counter any spell","p","spell protect","","i"],
+[2,"Swiftfoot Boots","Equipped creature gets hexproof and haste. Equip 1","p","protect haste","Haste lets Tivit attack the turn it comes down."],
+[3,"Flawless Maneuver","Free if you control your commander. Your creatures are indestructible this turn","p","protect wipe","","i"]
+];
+const PROB=[["creature","Creatures"],["artifact","Artifacts"],["enchantment","Enchantments"],["planeswalker","Planeswalkers"],["spell","Spells"],["land","Lands"]];
+const NEED=[["retrigger","Trigger Tivit again"],["flicker","Flicker"],["copy","Copy"],["double","Double"],["token","Tokens"],["win","Win"],["drain","Drain"],["pump","Bigger attackers"],["haste","Haste"],["ramp","Ramp"],["draw","Cards"],["protect","Protect"],["wipe","Board wipe"]];
+const KIND={x:'<span class="badge xb">X spell</span>',i:'<span class="badge">Instant</span>',s:'<span class="badge">Sorcery</span>'};
+const DOUB=["Anointed Procession","Mondrak, Glory Dominus","Exalted Sunborn","Elspeth, Storm Slayer"];
+const TRIG=["Panharmonicon","Elesh Norn, Mother of Machines"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const url=n=>"https://scryfall.com/search?q="+encodeURIComponent('!"'+n+'"');
+const st={tags:new Set(),mv:new Set(),q:"",hide:false,pl:4};
+let used=new Set();try{used=new Set(JSON.parse(localStorage.getItem("tivit-inplay")||"[]"))}catch(e){}
+try{const p=parseInt(localStorage.getItem("tivit-players"),10);if(p>=2&&p<=8){st.pl=p;$("pl").value=p}}catch(e){}
+const saveUsed=()=>{try{localStorage.setItem("tivit-inplay",JSON.stringify([...used]))}catch(e){}};
+function chips(el,list,set){el.innerHTML=list.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="false">${l}</button>`).join("");
+ el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k));render()}}
+chips($("prob"),PROB,st.tags);chips($("need"),NEED,st.tags);
+chips($("mvs"),[1,2,3,4,5,6,7].map(n=>[String(n),String(n)]),st.mv);
+const sub=mv=>mv<=2?"cheap":mv<=4?"middle":"big";
+const order={k:0,x:1,"":2,i:3,s:4};
+function math(){
+ const v=st.pl+1,m=used.has("Academy Manufactor"),ds=DOUB.filter(n=>used.has(n)),ts=TRIG.filter(n=>used.has(n));
+ const per=v*(m?3:1)*2**ds.length,tr=1+ts.length,tot=per*tr;
+ const parts=[`${v} votes`];if(m)parts.push("× 3 Manufactor");ds.forEach(n=>parts.push("× 2 "+n.split(",")[0]));if(tr>1)parts.push(`× ${tr} triggers`);
+ $("tok").textContent=`1 Tivit trigger = ${tot} tokens`;
+ const pw=used.has("Urza, Prince of Kroog")?6:4;
+ let d=parts.join(" ")+`. As Cyberdrive flyers: ${tot} × ${pw} = ${tot*pw} damage.`;
+ if(used.has("Mirkwood Bats"))d+=` Mirkwood Bats: each opponent loses ${tot}.`;
+ $("tokd").textContent=d;
+}
+function render(){
+ math();
+ const q=st.q.trim().toLowerCase();
+ const hit=D.filter(([mv,n,d,c,t,note])=>{
+  if(st.hide&&used.has(n))return false;
+  if(st.mv.size&&!st.mv.has(String(mv)))return false;
+  const tags=t.split(" ");
+  for(const k of st.tags)if(!tags.includes(k))return false;
+  if(q){const hay=(n+" "+d+" "+t+" "+C[c]+" "+(note||"")).toLowerCase();return q.split(/\s+/).every(w=>hay.includes(w.replace(/s$/,"")))}
+  return true});
+ $("count").textContent=(hit.length===D.length?`All ${D.length} spells`:`${hit.length} of ${D.length} spells`)+(used.size?` · ${used.size} in play`:"");$("resetUsed").textContent=used.size?`Reset (${used.size})`:"Reset";
+ if(!hit.length){$("out").innerHTML='<p class="empty">No card matches. Try fewer filters.</p>';return}
+ const by={};hit.forEach(r=>(by[r[0]]=by[r[0]]||[]).push(r));
+ $("out").innerHTML=Object.keys(by).sort((a,b)=>a-b).map(mv=>`<div class="mvh">MV ${mv}<small>${sub(mv)}</small></div><div class="cards">`+
+  by[mv].sort((a,b)=>order[a[3]==="k"?"k":(a[6]||"")]-order[b[3]==="k"?"k":(b[6]||"")]).map(r=>{const[,n,d,c,t,note,k]=r;const re=t.split(" ").includes("retrigger");return `<div class="c${re?" re":""}${k==="i"?" i":""}${used.has(n)?" used":""}"><span class="dot ${c}" title="${C[c]}"></span><span class="nm"><a href="${url(n)}" target="_blank" rel="noopener">${esc(n)}</a>${KIND[k]||""}</span><span>${esc(d)}</span>${note?`<span class="note">${esc(note)}</span>`:""}<button class="use" data-n="${esc(n)}" aria-pressed="${used.has(n)}">${used.has(n)?"In play ✓":"Mark in play"}</button></div>`}).join("")+"</div>").join("")
+  +`<div class="key">${Object.entries(C).map(([k,l])=>`<span><i class="${k}"></i>${l}</span>`).join("")}</div>`;
+}
+$("q").addEventListener("input",e=>{st.q=e.target.value;render()});
+$("pl").addEventListener("input",e=>{const v=parseInt(e.target.value,10);if(v>=2&&v<=8){st.pl=v;try{localStorage.setItem("tivit-players",v)}catch(x){}render()}});
+$("out").addEventListener("click",e=>{const b=e.target.closest(".use");if(!b)return;const n=b.dataset.n;used.has(n)?used.delete(n):used.add(n);saveUsed();render()});
+$("hideUsed").onclick=e=>{st.hide=!st.hide;e.currentTarget.setAttribute("aria-pressed",st.hide);render()};
+$("resetUsed").onclick=()=>{used.clear();saveUsed();render()};
+$("clr").onclick=()=>{st.q="";$("q").value="";st.tags.clear();st.mv.clear();document.querySelectorAll("#prob .chip,#need .chip,#mvs .chip").forEach(b=>b.setAttribute("aria-pressed","false"));render()};
+render();
+}
+</script>
+</body>
+</html>

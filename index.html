@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>winterfoxy – tabletop games and tools</title>
-  <meta name="description" content="Fan-made tabletop RPGs and tools by winterfoxy: Spirit Pressure (Bleach TTRPG), the World Trigger TTRPG, Seraph of the End TTRPG, and Link Check.">
+  <meta name="description" content="Fan-made tabletop RPGs, Commander decks and tools by winterfoxy: Spirit Pressure (Bleach TTRPG), the World Trigger TTRPG, Seraph of the End TTRPG, Magic: The Gathering Commander decks, and Link Check.">
   <meta property="og:title" content="winterfoxy – tabletop games and tools">
-  <meta property="og:description" content="Fan-made tabletop RPGs and tools: Spirit Pressure, the World Trigger TTRPG, the Seraph of the End TTRPG, and Link Check.">
+  <meta property="og:description" content="Fan-made tabletop RPGs, Commander decks and tools: Spirit Pressure, the World Trigger TTRPG, the Seraph of the End TTRPG, Magic: The Gathering Commander decks, and Link Check.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#090c12">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 30 160 65 100 100 40 65Z' fill='%2394e8ff'/%3E%3Cpath d='M40 65 100 100V170L40 135Z' fill='%232aa8cf'/%3E%3Cpath d='M100 100 160 65V135L100 170Z' fill='%231a6f93'/%3E%3C/svg%3E">
@@ -23,6 +23,7 @@
       --bleach: #ff8a3d;
       --seraph: #ff4d5e;
       --tool: #8bd88b;
+      --mtg: #c9a6ff;
       --radius: 14px;
     }
     * { box-sizing: border-box; }
@@ -71,6 +72,7 @@
     .card.trion { --accent: var(--trion); }
     .card.seraph { --accent: var(--seraph); }
     .card.tool { --accent: var(--tool); }
+    .card.mtg { --accent: var(--mtg); }
 
     /* a faint drawing in the corner of each card, so every project looks different */
     .card { overflow: hidden; }
@@ -85,11 +87,13 @@
     .card.trion::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%235fd3f3' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M110 90 l45 -25.964999999999996 l45 25.964999999999996 l-45 25.964999999999996 z' /%3E%3Cpath d='M110 90 v51.92999999999999 l45 25.964999999999996 v-51.92999999999999' /%3E%3Cpath d='M200 90 v51.92999999999999 l-45 25.964999999999996' /%3E%3Cpath d='M60 150 l30 -17.31 l30 17.31 l-30 17.31 z' /%3E%3Cpath d='M60 150 v34.62 l30 17.31 v-34.62' /%3E%3Cpath d='M120 150 v34.62 l-30 17.31' /%3E%3Cpath d='M170 160 l25 -14.424999999999999 l25 14.424999999999999 l-25 14.424999999999999 z' /%3E%3Cpath d='M170 160 v28.849999999999998 l25 14.424999999999999 v-28.849999999999998' /%3E%3Cpath d='M220 160 v28.849999999999998 l-25 14.424999999999999' /%3E%3Cpath d='M150 40 l14 -8.078 l14 8.078 l-14 8.078 z' /%3E%3Cpath d='M150 40 v16.156 l14 8.078 v-16.156' /%3E%3Cpath d='M178 40 v16.156 l-14 8.078' /%3E %3Cpath d='M110 90 l45 26 l45 -26 M155 116 v52 M132 77 l45 26 M132 103 v52 M178 103 v52 M110 116 l45 26 l45 -26' stroke-width='1.2' opacity='.6'/%3E %3C/svg%3E"); }
     .card.seraph::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%23ff4d5e' stroke-linecap='round' stroke-linejoin='round'%3E %3Ccircle cx='132' cy='108' r='72' stroke-width='5'/%3E %3Ccircle cx='132' cy='108' r='88' stroke-width='1.5' opacity='.5'/%3E %3Cpath d='M70 182 L206 34' stroke-width='7'/%3E %3Cpath d='M58 164 L88 196' stroke-width='6'/%3E %3Cpath d='M70 182 L30 226' stroke-width='9' opacity='.7'/%3E %3C/svg%3E"); }
     .card.tool::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%2386d98b' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'%3E %3Cpath d='M120 22 L200 52 V118 C200 170 166 205 120 222 C74 205 40 170 40 118 V52 Z'/%3E %3Cpath d='M84 122 L110 148 L160 94' stroke-width='7'/%3E %3Cpath d='M120 40 L184 64 V118 C184 160 158 190 120 205' stroke-width='1.5' opacity='.5'/%3E %3C/svg%3E"); width: 130px; height: 130px; right: 20px; bottom: 20px; }
+    .card.mtg::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%23c9a6ff' stroke-width='5' stroke-linejoin='round'%3E %3Crect x='62' y='56' width='92' height='128' rx='10' transform='rotate%28-18 108 120%29'/%3E %3Crect x='74' y='48' width='92' height='128' rx='10'/%3E %3Crect x='86' y='56' width='92' height='128' rx='10' transform='rotate%2818 132 120%29'/%3E %3Ccircle cx='132' cy='118' r='20' stroke-width='2.5' opacity='.6'/%3E %3C/svg%3E"); width: 130px; height: 130px; right: 20px; bottom: 20px; }
     @media (max-width: 639px) { .card::after { opacity: .09; width: 150px; height: 150px; } }
     /* a soft glow in each card's own colour */
     .card.bleach { background: radial-gradient(120% 70% at 100% 100%, rgba(255, 138, 61, .10), transparent 60%), linear-gradient(180deg, var(--panel-2), var(--panel)); }
     .card.trion { background: radial-gradient(120% 70% at 100% 100%, rgba(95, 211, 243, .10), transparent 60%), linear-gradient(180deg, var(--panel-2), var(--panel)); }
     .card.seraph { background: radial-gradient(120% 70% at 100% 100%, rgba(255, 77, 94, .10), transparent 60%), linear-gradient(180deg, var(--panel-2), var(--panel)); }
+    .card.mtg { background: radial-gradient(120% 70% at 100% 100%, rgba(201, 166, 255, .10), transparent 60%), linear-gradient(180deg, var(--panel-2), var(--panel)); }
     .card.tool { background: radial-gradient(120% 70% at 100% 100%, rgba(134, 217, 139, .08), transparent 60%), linear-gradient(180deg, var(--panel-2), var(--panel)); }
     .kicker { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; font-weight: 600; }
     .card h3 { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.25; }
@@ -116,7 +120,7 @@
 
     /* tools get their own, clearly separate block */
     section.tools { margin-top: 26px; }
-    section.tools .grid { grid-template-columns: minmax(300px, 520px); }
+    section.tools .grid, section.mtg .grid { grid-template-columns: minmax(300px, 520px); }
 
     footer { margin-top: 56px; padding: 26px 0 44px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; text-align: center; }
     footer p { margin: 4px 0; }
@@ -146,7 +150,7 @@
         </g>
       </svg>
       <h1>winterfoxy</h1>
-      <p class="tagline">Fan-made tabletop RPGs and tools. Pick a project below.</p>
+      <p class="tagline">Fan-made tabletop RPGs, Commander decks and tools. Pick a project below.</p>
     </header>
 
     <main>
@@ -212,6 +216,28 @@
         </div>
       </section>
 
+      <section class="mtg" aria-labelledby="mtg">
+        <div class="section-head"><h2 id="mtg">Magic: The Gathering</h2></div>
+        <div class="grid">
+
+          <article class="card mtg">
+            <p class="kicker">Commander decks</p>
+            <h3>My Commander decks</h3>
+            <p class="desc">All my Magic: The Gathering Commander decks in one place, with a searchable list of every card. The Tivit card finder also counts how many tokens one Tivit trigger makes.</p>
+            <ul class="tags">
+              <li>Commander</li>
+              <li>Card finders</li>
+              <li>Tabletop Simulator</li>
+            </ul>
+            <div class="links">
+              <a class="btn primary" data-fresh href="mtg/" rel="noopener">Open decks</a>
+              <a class="btn ghost" data-fresh href="mtg/tivit.html" rel="noopener">Tivit finder</a>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
       <section class="tools" aria-labelledby="tools">
         <div class="section-head"><h2 id="tools">Tools</h2></div>
         <div class="grid">
@@ -235,7 +261,7 @@
     </main>
 
     <footer>
-      <p>Bleach, World Trigger and Seraph of the End projects are unofficial fan works and are not affiliated with their creators or publishers.</p>
+      <p>Bleach, World Trigger, Seraph of the End and Magic: The Gathering projects are unofficial fan works and are not affiliated with their creators or publishers.</p>
       <p><a href="https://github.com/vindfoxy-alt" rel="noopener">github.com/vindfoxy-alt</a></p>
     </footer>
   </div>
