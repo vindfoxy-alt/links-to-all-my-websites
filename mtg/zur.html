@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zur card finder</title>
+<meta name="claude:search" content="A searchable quick-reference for a Zur the Enchanter Magic: The Gathering Commander pillow fort and stax deck. Type a word or tap a problem such as attackers, artifacts or spells, or a need such as fort, stax or cards, to see which cards answer it, grouped by mana value, with the enchantments Zur can fetch marked. Mark cards in play during a game. Large, high-contrast text with color-coded roles and links to each card on Scryfall. Buttons at the top lead back to the deck hub and to the deck guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quick, calm table-side lookup, readable mid-game on a phone
+   IDEA: the fort's spell book, flipped open to the right page
+   PICTURE: the live filter itself, chips and the results by mana value
+   COLOUR and TYPE: Esper night-blue ground, pale steel cards, one clear blue accent; Atkinson Hyperlegible, large
+   LAYOUT: one column, search and chips on top, results by mana value */
+:root{color-scheme:light dark;--bg:light-dark(#f2f4fa,#0e1424);--card:light-dark(#ffffff,#171f36);--ink:light-dark(#111827,#eef1fa);--soft:light-dark(#4b5570,#aab4cf);--line:light-dark(#cfd6e6,#2a3556);--acc:light-dark(#2846a8,#8fa8ff);--chip:light-dark(#e2e7f4,#1f2945)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 60px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px}
+.search{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 12px;border-bottom:2px solid var(--line)}
+.row{display:flex;gap:10px}
+input{flex:1;font:inherit;font-size:20px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.clear{font:inherit;font-size:17px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:48px}
+.lab{font-size:15px;font-weight:700;color:var(--soft);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:17px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid transparent;background:var(--chip);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--bg);font-weight:700}
+.mv .chip{min-width:48px}
+.count{margin:16px 0 4px;color:var(--soft);font-size:17px}
+</style>
+<div class="wrap">
+<style>.navb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.navb a{display:inline-flex;align-items:center;min-height:46px;padding:6px 16px;border-radius:12px;font-weight:700;font-size:18px;text-decoration:none;color:inherit;background:rgba(127,127,127,.2);border:2px solid rgba(127,127,127,.4)}.navb a:hover{text-decoration:underline}</style><nav class="navb" aria-label="Deck links"><a href="./">← My Commander decks</a><a href="https://claude.ai/artifact/NgPYCUxQ7EodiXwFsjRTK6" target="_blank" rel="noopener">Deck guide</a></nav>
+<h1>Zur card finder</h1>
+<p class="sub">Tap a problem or type a word. Zur: when he attacks, put an enchantment costing 3 or less from your deck into play. Blue-edged cards are ones Zur can fetch. Tap Mark in play when a card is on the battlefield, so you only see what's left.</p>
+<div class="search">
+ <div class="row"><input id="q" type="search" placeholder="Search, e.g. attack, artifact, draw" aria-label="Search cards"><button class="clear" id="clr">Clear</button></div>
+ <div class="lab">Problem to answer</div>
+ <div class="chips" id="prob"></div>
+ <div class="lab">What I need</div>
+ <div class="chips" id="need"></div>
+ <div class="lab">Mana value</div>
+ <div class="chips mv" id="mvs"></div>
+</div>
+<div class="usebar"><p class="count" id="count" aria-live="polite"></p><button class="chip" id="hideUsed" aria-pressed="false">Hide in play</button><button class="clear" id="resetUsed">Reset</button></div>
+<div id="out"></div>
+</div>
+<style>
+.mvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:26px 0 8px;font-size:26px;font-weight:700}
+.mvh small{font-size:16px;font-weight:400;color:var(--soft)}
+.cards{display:grid;gap:10px}
+.c{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start}
+.c.z{border-color:var(--acc)}
+.c.i{border-style:dashed}
+.use{grid-column:3;grid-row:1/span 3;align-self:center;font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;white-space:nowrap}
+.use[aria-pressed=true]{background:var(--soft);color:var(--bg);font-weight:700}
+.c.used{opacity:.5}.c.used .nm a{text-decoration:line-through}
+.usebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 4px}.usebar .count{margin:0;flex:1}
+@media(max-width:600px){.c{grid-template-columns:auto 1fr}.use{grid-column:2;grid-row:auto;justify-self:start}}
+.dot{width:16px;height:16px;border-radius:50%;margin-top:8px;grid-row:span 2}
+.c a{font-size:21px;font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
+.d{color:var(--ink)}
+.note{grid-column:2;font-size:16px;color:var(--soft)}
+.f{background:#e87a1e}.s{background:#8a5cd6}.y{background:#d8423a}.t{background:#1fa3a0}.g{background:#3a9a3e}.p{background:#3b7dd8}.w{background:#e8b500}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px;color:var(--soft);margin:22px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.empty{padding:30px 0;color:var(--soft)}
+.nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.badge{font-size:15px;font-weight:700;padding:2px 10px;border-radius:999px;border:2px solid var(--line);color:var(--soft);white-space:nowrap}
+.badge.zb{border-color:var(--acc);color:var(--acc)}
+</style>
+<script>
+{
+const C={f:"Fort: attacking you costs",s:"Stax: slows opponents",y:"Removal",t:"Cards and value",g:"Mana",p:"Protect or counter",w:"Zur auras and winning"};
+// [mv, name, description, colour, tags, note, kind] kind: z = Zur can fetch, i = instant, s = sorcery
+const D=[
+[0,"Hall of Heliod's Generosity","Land. Pay 1W, tap: put an enchantment from your graveyard on top of your deck","t","recursion land"],
+[4,"Zur the Enchanter","Your commander. 1/4 flyer. Attacks: fetch an enchantment costing 3 or less","t","tutor win","Fetching puts the card into play without casting it."],
+[3,"Ghostly Prison","Opponents pay 2 for each creature that attacks you","f","fort attack","","z"],
+[3,"Propaganda","Opponents pay 2 for each creature that attacks you","f","fort attack","","z"],
+[3,"Hissing Miasma","Each creature that attacks you: its owner loses 1 life","f","fort attack","","z"],
+[2,"Blind Obedience","Opponents' creatures and artifacts enter tapped","s","stax creature artifact attack","Extort: when you cast a spell, pay 1 to drain each opponent for 1.","z"],
+[1,"Authority of the Consuls","Opponents' creatures enter tapped, you gain 1 life each time","s","stax creature attack","","z"],
+[3,"Aura of Silence","Opponents' artifact and enchantment spells cost 2 more","s","stax artifact enchantment","Sacrifice it to destroy an artifact or enchantment.","z"],
+[1,"Deafening Silence","Each player casts only one noncreature spell per turn","s","stax spell","Hits you too, but Zur's fetches are not casts.","z"],
+[3,"Eidolon of Rhetoric","1/4 creature. Each player casts only one spell per turn","s","stax spell block","Hits you too, but Zur's fetches are not casts.","z"],
+[2,"Rest in Peace","Cards going to any graveyard are exiled instead","s","stax graveyard","","z"],
+[3,"Rhystic Study","Opponent casts a spell: you draw unless they pay 1","t","draw","Game Changer.","z"],
+[3,"Phyrexian Arena","Draw an extra card each turn, lose 1 life","t","draw","","z"],
+[1,"Mystic Remora","Opponent casts a noncreature spell: you draw unless they pay 4","t","draw","Upkeep cost grows each turn. Let it go after a few turns.","z"],
+[1,"Land Tax","Opponent has more lands: put up to 3 basic lands in your hand each upkeep","g","ramp land","","z"],
+[2,"Journey to Nowhere","Exiles a creature","y","creature","","z"],
+[3,"Oblivion Ring","Exiles any other nonland permanent","y","creature artifact enchantment planeswalker","","z"],
+[3,"Banishing Light","Exiles a nonland permanent","y","creature artifact enchantment planeswalker","","z"],
+[3,"Detention Sphere","Exiles a nonland permanent and every copy with the same name","y","creature artifact enchantment planeswalker","Great against a pile of tokens.","z"],
+[2,"Darksteel Mutation","Turns a creature into a 0/1 with no abilities","y","creature","","z"],
+[3,"Imprisoned in the Moon","Turns a creature, land or planeswalker into a plain land","y","creature land planeswalker","","z"],
+[1,"Ethereal Armor","Zur gets +1/+1 per enchantment you control and first strike","w","win","","z"],
+[2,"All That Glitters","Zur gets +1/+1 per artifact and enchantment you control","w","win","","z"],
+[3,"Battle Mastery","Zur gets double strike","w","win","","z"],
+[1,"Curiosity","Draw a card whenever Zur damages an opponent","w","draw win","","z"],
+[2,"Spirit Mantle","+1/+1 and protection from creatures: nothing can block Zur","w","protect win","","z"],
+[3,"Shielded by Faith","Zur is indestructible. Can move to a new creature when one enters","p","protect","","z"],
+[2,"Greater Auramancy","Your other enchantments and enchanted creatures have shroud","p","protect","Shroud stops your own Aura spells on Zur too. Fetched Auras still work.","z"],
+[5,"Sphere of Safety","Attackers pay X each, X = your number of enchantments","f","fort attack"],
+[4,"Collective Restraint","Attackers pay up to 3 each, one per basic land type you have","f","fort attack"],
+[4,"Revenge of Ravens","Each creature that attacks you: its owner loses 1, you gain 1","f","fort attack"],
+[4,"Smothering Tithe","Opponent draws: they pay 2 or you get a Treasure","g","ramp","Game Changer."],
+[5,"Sigil of the Empty Throne","Cast an enchantment: make a 4/4 flying Angel","w","win block"],
+[5,"Elspeth Conquers Death","Exiles a permanent costing 3+, later returns a creature from your graveyard","y","creature artifact enchantment planeswalker"],
+[4,"Windborn Muse","2/3 flyer. Attackers pay 2 each","f","fort attack block"],
+[4,"Baird, Steward of Argive","2/4 vigilance. Attackers pay 1 each","f","fort attack block"],
+[4,"Archangel of Tithes","3/5 flyer. Attackers pay 1 each; blockers pay 1 while it attacks","f","fort attack block"],
+[4,"Archon of Absolution","3/2 flyer, protection from white. Attackers pay 1 each","f","fort attack"],
+[3,"Archon of Emeria","2/3 flyer. One spell per turn each; opponents' nonbasic lands enter tapped","s","stax spell land"],
+[4,"Linvala, Keeper of Silence","3/4 flyer. Opponents' creatures can't use activated abilities","s","stax creature"],
+[2,"Grand Abolisher","On your turn, opponents can't cast spells or use most abilities","p","protect stax spell"],
+[3,"Mesa Enchantress","Draw a card when you cast an enchantment","t","draw","Only casts count, not Zur's fetches."],
+[2,"Kor Spiritdancer","Draw when you cast an Aura. Gets +2/+2 per Aura on it","t","draw","Only casts count, not Zur's fetches."],
+[2,"Starfield Mystic","Your enchantment spells cost 1 less","g","ramp"],
+[4,"Archon of Sun's Grace","3/4 flying lifelink. Each enchantment that enters makes a 2/2 flying Pegasus","w","win block","Zur's fetches count."],
+[1,"Esper Sentinel","Opponent's first noncreature spell each turn: you draw unless they pay 1","t","draw"],
+[1,"Sol Ring","Makes 2 colorless mana","g","ramp"],
+[2,"Arcane Signet","Makes 1 mana of Zur's colors","g","ramp"],
+[2,"Azorius Signet","Makes white and blue","g","ramp"],
+[2,"Orzhov Signet","Makes white and black","g","ramp"],
+[2,"Dimir Signet","Makes blue and black","g","ramp"],
+[2,"Talisman of Hierarchy","Makes white or black","g","ramp"],
+[2,"Swiftfoot Boots","Zur gets hexproof and haste","p","protect"],
+[5,"Norn's Annex","Attackers cost W or 2 life each","f","fort attack"],
+[3,"Crawlspace","No more than 2 creatures can attack you each combat","f","fort attack"],
+[1,"Swords to Plowshares","Exiles a creature, its owner gains life","y","creature","","i"],
+[1,"Path to Exile","Exiles a creature, its owner gets a basic land","y","creature","","i"],
+[3,"Anguished Unmaking","Exiles any nonland permanent, you lose 3 life","y","creature artifact enchantment planeswalker","","i"],
+[2,"Vanishing Verse","Exiles a one-colored permanent","y","creature enchantment planeswalker","Not colorless artifacts.","i"],
+[2,"Counterspell","Counters any spell","p","spell","","i"],
+[2,"Arcane Denial","Counters a spell, its owner draws 2, you draw 1","p","spell","","i"],
+[3,"Teferi's Protection","Until your next turn your life can't change and your permanents phase out","p","protect attack","Game Changer.","i"],
+[4,"Supreme Verdict","Destroys all creatures. Can't be countered","y","wipe creature","","s"],
+[2,"Damn","Destroys a creature, or pay 2WW to destroy all creatures","y","wipe creature","","s"],
+[3,"Toxic Deluge","Pay X life: all creatures get -X/-X","y","wipe creature","","s"]
+];
+D.forEach(r=>{if(r[6]==="z")r[4]+=" zur"});
+const PROB=[["attack","Attackers"],["creature","Creatures"],["spell","Spells"],["artifact","Artifacts"],["enchantment","Enchantments"],["planeswalker","Planeswalkers"],["graveyard","Graveyard"]];
+const NEED=[["zur","Zur can fetch"],["fort","Fort"],["stax","Stax"],["draw","Cards"],["ramp","Ramp"],["protect","Protect"],["wipe","Board wipe"],["win","Win"]];
+const KIND={z:'<span class="badge zb">Zur can fetch</span>',i:'<span class="badge">Instant</span>',s:'<span class="badge">Sorcery</span>'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const url=n=>"https://scryfall.com/search?q="+encodeURIComponent('!"'+n+'"');
+const st={tags:new Set(),mv:new Set(),q:"",hide:false};
+let used=new Set();try{used=new Set(JSON.parse(localStorage.getItem("zur-inplay")||"[]"))}catch(e){}
+const saveUsed=()=>{try{localStorage.setItem("zur-inplay",JSON.stringify([...used]))}catch(e){}};
+function chips(el,list,set){el.innerHTML=list.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="false">${l}</button>`).join("");
+ el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k));render()}}
+chips($("prob"),PROB,st.tags);chips($("need"),NEED,st.tags);
+chips($("mvs"),[0,1,2,3,4,5].map(n=>[String(n),String(n)]),st.mv);
+const sub=mv=>mv==0?"land":mv<=3?"Zur can fetch the enchantments here":"cast from your hand";
+const order={z:0,"":1,i:2,s:3};
+function render(){
+ const q=st.q.trim().toLowerCase();
+ const hit=D.filter(([mv,n,d,c,t,note])=>{
+  if(st.hide&&used.has(n))return false;
+  if(st.mv.size&&!st.mv.has(String(mv)))return false;
+  const tags=t.split(" ");
+  for(const k of st.tags)if(!tags.includes(k))return false;
+  if(q){const hay=(n+" "+d+" "+t+" "+C[c]+" "+(note||"")).toLowerCase();return q.split(/\s+/).every(w=>hay.includes(w.replace(/s$/,"")))}
+  return true});
+ $("count").textContent=(hit.length===D.length?`All ${D.length} cards`:`${hit.length} of ${D.length} cards`)+(used.size?` · ${used.size} in play`:"");$("resetUsed").textContent=used.size?`Reset (${used.size})`:"Reset";
+ if(!hit.length){$("out").innerHTML='<p class="empty">No card matches. Try fewer filters.</p>';return}
+ const by={};hit.forEach(r=>(by[r[0]]=by[r[0]]||[]).push(r));
+ $("out").innerHTML=Object.keys(by).sort((a,b)=>a-b).map(mv=>`<div class="mvh">MV ${mv}<small>${sub(mv)}</small></div><div class="cards">`+
+  by[mv].sort((a,b)=>order[a[6]||""]-order[b[6]||""]).map(([,n,d,c,,note,k])=>`<div class="c${k==="z"?" z":k==="i"?" i":""}${used.has(n)?" used":""}"><span class="dot ${c}" title="${C[c]}"></span><span class="nm"><a href="${url(n)}" target="_blank" rel="noopener">${esc(n)}</a>${KIND[k]||""}</span><span class="d">${esc(d)}</span>${note?`<span class="note">${esc(note)}</span>`:""}<button class="use" data-n="${esc(n)}" aria-pressed="${used.has(n)}">${used.has(n)?"In play ✓":"Mark in play"}</button></div>`).join("")+"</div>").join("")
+  +`<div class="key">${Object.entries(C).map(([k,l])=>`<span><i class="${k}"></i>${l}</span>`).join("")}</div>`;
+}
+$("q").addEventListener("input",e=>{st.q=e.target.value;render()});
+$("out").addEventListener("click",e=>{const b=e.target.closest(".use");if(!b)return;const n=b.dataset.n;used.has(n)?used.delete(n):used.add(n);saveUsed();render()});
+$("hideUsed").onclick=e=>{st.hide=!st.hide;e.currentTarget.setAttribute("aria-pressed",st.hide);render()};
+$("resetUsed").onclick=()=>{used.clear();saveUsed();render()};
+$("clr").onclick=()=>{st.q="";$("q").value="";st.tags.clear();st.mv.clear();document.querySelectorAll("#prob .chip,#need .chip,#mvs .chip").forEach(b=>b.setAttribute("aria-pressed","false"));render()};
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aang card finder</title>
+<meta name="claude:search" content="A searchable quick-reference for an Avatar Aang five-color Magic: The Gathering Commander deck that flips Aang with Moonmist so about thirty multicolor legends and five-mana cards cost nothing. Switch Aang between front side and flipped to see what every card costs now, tap where Moonmist is to see which cards find it or bring it back, mark cards in play to count Aang's commander damage and how many cards your draw spells give, and filter by problem or need. Large, high-contrast text, Scryfall links and copyable decklists for Moxfield and Tabletop Simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quick, calm table-side lookup, readable mid-game on a phone
+   IDEA: the Avatar's discount: front side or flipped, what does each card cost now
+   PICTURE: the Aang switch, the Moonmist finder and the draw counter in the sticky bar
+   COLOUR and TYPE: cool sky-white / temple-stone night, Air Nomad saffron accent, sky-blue support; Atkinson Hyperlegible, large
+   LAYOUT: one column, Aang box, search on top, chips, results by mana value, full list at the end */
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f9,#16130f);--card:light-dark(#ffffff,#221d17);--ink:light-dark(#14181e,#f3eee6);--soft:light-dark(#4f5866,#b9ae9f);--line:light-dark(#d2dae4,#3a3128);--acc:light-dark(#b8520f,#ff9d45);--sky:light-dark(#1f6fb2,#86c6ff);--chip:light-dark(#e2e9f1,#2d261e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 60px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.top{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 12px;border-bottom:2px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:700;font-size:17px;min-width:7.2em}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.tip{margin:8px 0 0;font-size:17px;line-height:1.4;padding:10px 14px;border-radius:12px;background:var(--card);border:2px solid var(--line)}
+.tip b{color:var(--acc)}
+.draws{margin:6px 0 0;font-size:17px;font-weight:700;color:var(--sky)}
+.draws small{font-weight:400;color:var(--soft);font-size:15px}
+input{flex:1;font:inherit;font-size:20px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.clear{font:inherit;font-size:17px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:48px}
+.lab{font-size:15px;font-weight:700;color:var(--soft);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:17px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid transparent;background:var(--chip);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--bg);font-weight:700}
+.seg .chip[aria-pressed=true]{background:var(--sky)}
+.mv .chip{min-width:48px}
+</style>
+<style>.navb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.navb a{display:inline-flex;align-items:center;min-height:46px;padding:6px 16px;border-radius:12px;font-weight:700;font-size:18px;text-decoration:none;color:inherit;background:rgba(127,127,127,.2);border:2px solid rgba(127,127,127,.4)}.navb a:hover{text-decoration:underline}</style><nav class="navb" aria-label="Deck links"><a href="./">← My Commander decks</a><a href="https://claude.ai/artifact/8JM5iJZMU6brJbGzNHAqbo" target="_blank" rel="noopener">Deck guide</a></nav>
+<h1>Aang card finder</h1>
+<p class="sub">Moonmist flips Aang. Flipped, every spell costs {W}{U}{B}{R}{G} less, so a card that needs at most one pip of each color, or up to 5 colorless, is free. Free multicolor legends, combat boosters and 5-mana cards, plus lots of free card draw to keep your hand full. Bracket 3 (Clash): 3 Game Changers, no two-card combos.</p>
+<div class="top">
+ <div class="row"><span class="lbl">Aang is</span><div class="seg" id="side"><button class="chip" data-k="front" aria-pressed="true">Front side</button><button class="chip" data-k="flip" aria-pressed="false">Flipped</button></div></div>
+ <div class="row" style="margin-top:8px"><span class="lbl">Moonmist is in</span><div class="seg" id="loc"><button class="chip" data-k="hand" aria-pressed="false">My hand</button><button class="chip" data-k="library" aria-pressed="false">Library</button><button class="chip" data-k="graveyard" aria-pressed="false">Graveyard</button></div></div>
+ <p class="tip" id="tip" aria-live="polite"></p>
+ <p class="draws" id="draws" aria-live="polite"></p>
+ <div class="row" style="margin-top:10px"><input id="q" type="search" placeholder="Search, e.g. legend, haste, draw" aria-label="Search cards"><button class="clear" id="clr">Clear</button></div>
+</div>
+<div class="lab">Problem to answer</div>
+<div class="chips" id="prob"></div>
+<div class="lab">What I need</div>
+<div class="chips" id="need"></div>
+<div class="lab">Mana value</div>
+<div class="chips mv" id="mvs"></div>
+<style>
+.count{margin:0;color:var(--soft);font-size:17px;flex:1}
+.usebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 4px}
+.mvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:26px 0 8px;font-size:26px;font-weight:700}
+.mvh small{font-size:16px;font-weight:400;color:var(--soft)}
+.cards{display:grid;gap:10px}
+.c{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start}
+.c.mm{border-color:var(--sky)}
+.c.i{border-style:dashed}
+.use{grid-column:3;grid-row:1/span 3;align-self:center;font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;white-space:nowrap}
+.use[aria-pressed=true]{background:var(--soft);color:var(--bg);font-weight:700}
+.c.used{opacity:.5}.c.used .nm a{text-decoration:line-through}
+@media(max-width:600px){.c{grid-template-columns:auto 1fr}.use{grid-column:2;grid-row:auto;justify-self:start}}
+.dot{width:16px;height:16px;border-radius:50%;margin-top:8px;grid-row:span 3}
+.c a{font-size:21px;font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
+.note{grid-column:2;font-size:16px;color:var(--soft)}
+.nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.cost{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:16px}
+.pips{display:inline-flex;gap:3px;align-items:center}
+.pip{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:14px;font-weight:700;border:1px solid rgba(0,0,0,.25)}
+.pW{background:#f4ecd0;color:#2a2418}.pU{background:#2f7fd8;color:#fff}.pB{background:#3a3438;color:#fff}.pR{background:#d8423a;color:#fff}.pG{background:#2e9a4b;color:#fff}.pN{background:#b8bec6;color:#1d2026}
+.now{font-weight:700;color:var(--sky)}
+.free{font-weight:700;padding:1px 10px;border-radius:999px;background:var(--acc);color:var(--bg)}
+.badge{font-size:15px;font-weight:700;padding:2px 10px;border-radius:999px;border:2px solid var(--line);color:var(--soft);white-space:nowrap}
+.badge.gc{border-color:var(--acc);color:var(--acc)}
+.badge.ex{border-color:var(--sky);color:var(--sky)}
+.k{background:linear-gradient(135deg,#ff9d45,#86c6ff)}.m{background:#4fa3e0}.t{background:#8a5cd6}.u{background:#1fa3a0}.p{background:#e8b500}.cc{background:#3b5bd8}.n{background:#a0703a}.b{background:#d8423a}.y{background:#e87a1e}.r{background:#8a8f98}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px;color:var(--soft);margin:22px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.empty{padding:30px 0;color:var(--soft)}
+</style>
+<div class="usebar"><p class="count" id="count" aria-live="polite"></p><button class="chip" id="hideUsed" aria-pressed="false">Hide in play</button><button class="clear" id="resetUsed">Reset</button></div>
+<div id="out"></div>
+<style>
+details{margin:34px 0 0;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+summary{font-weight:700;font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.listbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.listbar span{font-size:16px;color:var(--soft);flex:1 1 220px}
+pre{white-space:pre-wrap;font:inherit;font-size:17px;line-height:1.45;margin:0;max-height:60vh;overflow:auto;padding:10px;border-radius:10px;background:var(--bg)}
+</style>
+<details id="full"><summary>Full 100-card list (for Moxfield or Tabletop Simulator)</summary>
+<div class="listbar"><span>Moxfield: pick Avatar Aang as the commander, then paste the 99 cards. Tabletop Simulator: use all 100.</span><button class="clear" id="copy">Copy for Moxfield (99)</button><button class="clear" id="copyAll">Copy all 100</button></div>
+<pre id="list"></pre>
+</details>
+</div>
+<script>
+{
+const C={k:"Commander",m:"Moonmist",t:"Find Moonmist",u:"Reuse Moonmist",p:"Protect",cc:"Counter",n:"Cards",b:"Free powerhouse",y:"Removal",r:"Mana"};
+// [mv, name, cost, description, role, tags, note, kind, power/toughness, human, legendary]  kind: i instant, s sorcery, c creature, f flash creature, l land, "" other permanent
+const D=[
+[4,"Avatar Aang","{R}{G}{W}{U}","Your commander. Flying. Flipped he is Aang, Master of Elements: a 6/6 flyer, and your spells cost {W}{U}{B}{R}{G} less","k","flip legend","Flipping back at upkeep is a \"may\": you can stay on the cheap side forever.","c","4/4",1,1],
+[2,"Moonmist","{1}{G}","Transform all Humans, so Aang flips. Stops combat damage from creatures that aren't Werewolves or Wolves this turn","m","flip","Cast it at the end of an opponent's turn, not on a turn you want to attack.","i"],
+[3,"Grim Tutor","{1}{B}{B}","Put any card into your hand. Lose 3 life","t","find","Costs {B} with Aang.","s"],
+[3,"Solve the Equation","{2}{U}","Find any instant or sorcery and put it into your hand","t","find","","s"],
+[2,"Shred Memory","{1}{B}","Exile up to four cards from one graveyard. Or transmute {1}{B}{B}: find any card with mana value 2","t","find","Moonmist has mana value 2. Transmute only on your own turn.","i"],
+[2,"Diabolic Intent","{1}{B}","Sacrifice a creature: put any card into your hand","t","find","Sacrifice a creature that already drew you a card, like Mulldrifter or Wall of Omens.","s"],
+[1,"Mystical Tutor","{U}","Put any instant or sorcery on top of your library","t","find","Finds Moonmist, or Rush of Knowledge once Aang is flipped.","i"],
+[2,"Demonic Tutor","{1}{B}","Put any card into your hand","t","find","","s"],
+[3,"Spellseeker","{2}{U}","Enters: find an instant or sorcery with mana value 2 or less","t","find","Moonmist has mana value 2. Reveillark can bring Spellseeker back.","c","1/1",1,0],
+[2,"Muddle the Mixture","{U}{U}","Counter an instant or sorcery. Or transmute {1}{U}{U}: find any card with mana value 2","t","find counter spell","Moonmist has mana value 2. Transmute only on your own turn.","i"],
+[4,"Mystical Teachings","{3}{U}","Find an instant or a card with flash. Flashback {5}{B}","t","find","Finds Moonmist, Snapcaster Mage or Samut.","i"],
+[2,"Regrowth","{1}{G}","Return any card from your graveyard to your hand","u","reuse","Moonmist stays reusable.","s"],
+[3,"Eternal Witness","{1}{G}{G}","Enters: return any card from your graveyard to your hand","u","reuse","With Yarok it returns two cards. Reveillark can bring it back.","c","2/1",1,0],
+[4,"Archaeomancer","{2}{U}{U}","Enters: return an instant or sorcery from your graveyard to your hand","u","reuse","With Yarok it returns two spells.","c","1/2",1,0],
+[2,"Snapcaster Mage","{1}{U}","Flash. Enters: an instant or sorcery in your graveyard gets flashback this turn","u","reuse exile","Flash it in at the end of an opponent's turn, then flash back Moonmist.","f","2/1",1,0],
+[1,"Noxious Revival","{G/P}","Put any card from a graveyard on top of its owner's library","u","reuse","Pay 2 life instead of {G}.","i"],
+[5,"Mnemonic Wall","{4}{U}","Defender. Enters: return an instant or sorcery from your graveyard to your hand","u","reuse","One of your 30 free 5-mana cards. Reveillark can bring it back.","c","0/4",0,0],
+[0,"Mystic Sanctuary","","Island land. Enters untapped if you control 3 other Islands: then put an instant or sorcery from your graveyard on top of your library","u","reuse land","Your shock lands, triomes and basic Island count as Islands.","l"],
+[2,"Heroic Intervention","{1}{G}","Your permanents get hexproof and indestructible this turn","p","protect","Saves your board from a board wipe.","i"],
+[2,"Swiftfoot Boots","{2}","Equipped creature has hexproof and haste. Equip {1}","p","protect combat","Haste lets a free legend attack the turn it comes down.",""],
+[2,"Lightning Greaves","{2}","Equipped creature has shroud and haste. Equip {0}","p","protect combat","Moonmist doesn't target, so it still flips Aang.",""],
+[3,"Flawless Maneuver","{2}{W}","Free if you control your commander. Your creatures are indestructible this turn","p","protect","","i"],
+[2,"Counterspell","{U}{U}","Counter any spell","cc","counter spell creature","","i"],
+[1,"Swords to Plowshares","{W}","Exile a creature. Its controller gains life equal to its power","y","creature","","i"],
+[2,"Assassin's Trophy","{B}{G}","Destroy a permanent an opponent controls. They get a basic land","y","creature artifact enchantment planeswalker land","","i"],
+[3,"Chaos Warp","{2}{R}","Shuffle any permanent into its owner's library. They reveal the top card and play it if it's a permanent","y","creature artifact enchantment planeswalker land","","i"],
+[3,"Beast Within","{2}{G}","Destroy any permanent. Its controller gets a 3/3 Beast","y","creature artifact enchantment planeswalker land","","i"],
+[1,"Sol Ring","{1}","Taps for {C}{C}","r","ramp","",""],
+[2,"Arcane Signet","{2}","Taps for any color","r","ramp","",""],
+[1,"Birds of Paradise","{G}","Flying. Taps for any color","r","ramp","","c","0/1",0,0],
+[1,"Noble Hierarch","{G}","Exalted. Taps for {G}, {W} or {U}","r","ramp combat","Exalted: Aang attacking alone gets +1/+1.","c","0/1",1,0],
+[1,"Ignoble Hierarch","{G}","Exalted. Taps for {B}, {R} or {G}","r","ramp combat","Exalted: Aang attacking alone gets +1/+1.","c","0/1",0,0],
+[3,"Inspiring Overseer","{2}{W}","Flying. Enters: gain 1 life and draw a card","n","draw","With Yarok it draws 2. Reveillark can bring it back.","c","2/1",0,0],
+[2,"Spirited Companion","{1}{W}","Enters: draw a card","n","draw","With Yarok it draws 2. Reveillark can bring it back.","c","1/1",0,0],
+[2,"Wall of Omens","{1}{W}","Defender. Enters: draw a card","n","draw","With Yarok it draws 2. Reveillark can bring it back.","c","0/4",0,0],
+[4,"Guardian Project","{3}{G}","A nontoken creature with a new name enters under your control: draw a card","n","draw engine","Every creature in this deck has its own name.",""],
+[3,"Elemental Bond","{2}{G}","A creature with power 3 or more enters under your control: draw a card","n","draw engine","Almost all your legends have 3 power or more.",""],
+[5,"Garruk's Packleader","{4}{G}","Another creature with power 3 or more enters under your control: draw a card","n","draw engine","","c","4/4",0,0],
+[2,"Night's Whisper","{1}{B}","Draw 2, lose 2 life","n","draw","","s"],
+[3,"Read the Bones","{2}{B}","Scry 2, then draw 2. Lose 2 life","n","draw","","s"],
+[1,"Brainstorm","{U}","Draw 3, then put 2 cards from your hand back on top","n","draw","Digs for Moonmist before Aang flips.","i"],
+[1,"Ponder","{U}","Look at the top 3, put them back in any order or shuffle, then draw 1","n","draw","","s"],
+[1,"Preordain","{U}","Scry 2, then draw 1","n","draw","","s"],
+[4,"Fact or Fiction","{3}{U}","Reveal the top 5. An opponent splits them into two piles, you take one","n","draw","","i"],
+[5,"Rush of Knowledge","{4}{U}","Draw cards equal to the greatest mana value among permanents you control","n","draw","With your free 5-mana cards out it draws 5. The counter at the top works it out.","s"],
+[3,"Rhystic Study","{2}{U}","An opponent casts a spell: draw a card unless they pay {1}","n","draw engine","",""],
+[5,"Xenagos, God of Revels","{3}{R}{G}","Indestructible. Each combat on your turn: another creature you control gains haste and gets +X/+X, X = its power","b","combat legend","On flipped Aang: a 12/12 flyer with haste. Xenagos is only a creature with 7 red and green devotion.","",""],
+[4,"Jetmir, Nexus of Revels","{1}{R}{G}{W}","With 3+ creatures: your creatures get +1/+0 and vigilance. 6+: another +1/+0 and trample. 9+: another +1/+0 and double strike","b","combat legend","Sliver Queen tokens help you reach 9 creatures.","c","5/4",0,1],
+[4,"Rafiq of the Many","{1}{G}{W}{U}","Exalted. A creature of yours that attacks alone gains double strike","b","combat legend","Aang alone: 7/7 double strike = 14 commander damage.","c","3/3",1,1],
+[5,"Samut, Voice of Dissent","{3}{R}{G}","Flash. Double strike, vigilance, haste. Your other creatures have haste. {W}, tap: untap another creature","b","combat legend","","f","3/4",1,1],
+[5,"Jodah, the Unifier","{W}{U}{B}{R}{G}","Your legendary creatures get +X/+X, X = how many legendary creatures you control. Cast a legendary spell from your hand: cascade into a cheaper legend and cast it free","b","combat legend draw","Aang is legendary too, so he grows.","c","5/5",1,1],
+[5,"Jared Carthalion","{W}{U}{B}{R}{G}","Planeswalker, 5 loyalty. +1: a 3/3 trample Kavu of all colors. −3: up to two creatures get +1/+1 counters equal to their number of colors. −6: get back a multicolored card","b","token legend","−3 on Niv-Mizzet or Sliver Queen gives five counters.","",""],
+[5,"Sliver Queen","{W}{U}{B}{R}{G}","{2}: create a 1/1 Sliver token","b","token legend","Spare mana turns into creatures for Jetmir.","c","7/7",0,1],
+[4,"Omnath, Locus of Creation","{R}{G}{W}{U}","Enters: draw a card. Landfall: 1st land gain 4 life, 2nd add {R}{G}{W}{U}, 3rd deal 4 damage to each opponent","b","draw ramp life legend","A fetch land gives two landfalls.","c","4/4",0,1],
+[4,"Omnath, Locus of the Roil","{1}{G}{U}{R}","Enters: damage to any target equal to your Elementals. Landfall: +1/+1 counter on an Elemental, draw with 8+ lands","b","creature draw legend","Elementals here: both Omnaths, Yarok, Mulldrifter, Shriekmaw, Reveillark.","c","3/3",0,1],
+[4,"Aragorn, the Uniter","{R}{G}{W}{U}","You cast a white spell: a 1/1 Soldier. Blue: scry 2. Red: 3 damage to an opponent. Green: a creature gets +4/+4","b","combat token legend","A five-color spell triggers all four.","c","5/5",1,1],
+[4,"Atraxa, Praetors' Voice","{G}{W}{U}{B}","Flying, vigilance, deathtouch, lifelink. Your end step: proliferate","b","life legend","Proliferate adds loyalty to Jared Carthalion.","c","4/4",0,1],
+[5,"Garth One-Eye","{W}{U}{B}{R}{G}","Tap: create and cast a copy of Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth or Black Lotus (each once)","b","draw reuse creature artifact enchantment legend","The Regrowth copy gets Moonmist back. Aang makes the copies cheaper too.","c","5/5",1,1],
+[5,"Chulane, Teller of Tales","{2}{G}{W}{U}","Vigilance. You cast a creature spell: draw a card, then you may put a land from your hand onto the battlefield","b","draw engine ramp legend","","c","2/4",1,1],
+[5,"Yarok, the Desecrated","{2}{B}{G}{U}","Deathtouch, lifelink. Enter triggers of your permanents happen twice","b","draw engine life legend","Mulldrifter draws 4, Shriekmaw kills 2, Eternal Witness returns 2.","c","3/5",0,1],
+[5,"The Mightstone and Weakstone","{5}","Enters: draw 2, or a creature gets -5/-5. Taps for {C}{C} for artifact spells","b","draw creature","5 colorless, so free with Aang.",""],
+[5,"Gilded Lotus","{5}","Taps for three mana of one color","b","ramp","5 colorless, so free with Aang. Fuels Sliver Queen.",""],
+[4,"Saskia the Unyielding","{B}{R}{G}{W}","Vigilance, haste. Choose a player. Your creature deals combat damage to a player: it deals that much to the chosen player too","b","combat win legend","Aang's hit counts twice against one player.","c","3/4",1,1],
+[4,"Hostage Taker","{2}{U}{B}","Enters: exile another creature or artifact until Hostage Taker leaves. You may cast that card","b","creature artifact","With Yarok it takes two.","c","2/3",1,0],
+[4,"Shalai, Voice of Plenty","{3}{W}","Flying. You, your planeswalkers and your other creatures have hexproof","b","protect legend","Protects Aang from targeted removal.","c","3/4",0,1],
+[5,"Mulldrifter","{4}{U}","Flying. Enters: draw 2. Evoke {2}{U}","b","draw","Reveillark brings it back for 2 more cards.","c","2/2",0,0],
+[5,"Shriekmaw","{4}{B}","Fear. Enters: destroy a nonartifact, nonblack creature. Evoke {1}{B}","b","creature","","c","3/2",0,0],
+[5,"Reveillark","{4}{W}","Flying. Leaves: return up to two creatures with power 2 or less from your graveyard to the battlefield","b","reuse","Brings back Eternal Witness, Archaeomancer, Mulldrifter or Chulane.","c","4/3",0,0],
+];
+const GC=["Mystical Tutor","Demonic Tutor","Rhystic Study"];
+const LANDS=["Command Tower","Exotic Orchard","City of Brass","Mana Confluence","Flooded Strand","Polluted Delta","Bloodstained Mire","Wooded Foothills","Windswept Heath","Marsh Flats","Scalding Tarn","Verdant Catacombs","Arid Mesa","Misty Rainforest","Hallowed Fountain","Watery Grave","Blood Crypt","Stomping Ground","Temple Garden","Godless Shrine","Steam Vents","Overgrown Tomb","Sacred Foundry","Breeding Pool","Spara's Headquarters","Ketria Triome","Raugrin Triome","Zagoth Triome","Xander's Lounge","Island","Forest","Plains"];
+const PROB=[["creature","Creatures"],["artifact","Artifacts"],["enchantment","Enchantments"],["planeswalker","Planeswalkers"],["spell","Spells"],["land","Lands"]];
+const NEED=[["find","Find Moonmist"],["reuse","Reuse Moonmist"],["free","Free with Aang"],["combat","Combat boost"],["legend","Legends"],["draw","Cards"],["engine","Draw engine"],["win","Win"],["token","Tokens"],["life","Life"],["protect","Protect"],["counter","Counter"],["ramp","Ramp"]];
+const KIND={i:'<span class="badge">Instant</span>',s:'<span class="badge">Sorcery</span>',f:'<span class="badge">Flash</span>',l:'<span class="badge">Land</span>'};
+const LOC={
+ hand:{tags:["flip","protect"],tip:"<b>Moonmist in hand:</b> cast it at the end of an opponent's turn. It stops combat damage this turn. Keep protection ready for Aang."},
+ library:{tags:["find"],tip:"<b>Moonmist in library:</b> these find it. Moonmist has mana value 2, so Spellseeker and Muddle the Mixture work too."},
+ graveyard:{tags:["reuse"],tip:"<b>Moonmist in graveyard:</b> these cast it again or get it back. Cards marked \"Exiles it\" use Moonmist up, the others keep it."}
+};
+const ORD=["k","m","t","u","p","cc","n","b","y","r"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const url=n=>"https://scryfall.com/search?q="+encodeURIComponent('!"'+n+'"');
+function parse(s){let g=0;const p=[];(s.match(/\{[^}]+\}/g)||[]).forEach(t=>{const v=t.slice(1,-1);if(/^\d+$/.test(v))g+=+v;else{const c=v[0];if("WUBRG".includes(c))p.push(c)}});return{g,p}}
+function aang(s){const{g,p}=parse(s);const red=new Set("WUBRG");const left=[];p.forEach(c=>red.has(c)?red.delete(c):left.push(c));return{g:Math.max(0,g-red.size),p:left}}
+const pips=({g,p})=>'<span class="pips">'+(g?`<span class="pip pN">${g}</span>`:"")+p.map(c=>`<span class="pip p${c}">${c}</span>`).join("")+"</span>";
+const isFree=s=>{if(!s)return false;const a=aang(s);return!a.g&&!a.p.length};
+const spell=r=>r[4]!=="k"&&r[7]!=="l";
+D.forEach(r=>{if(spell(r)&&isFree(r[2]))r[5]+=" free"});
+const st={tags:new Set(),mv:new Set(),q:"",hide:false,flip:false,loc:null};
+let used=new Set();try{used=new Set(JSON.parse(localStorage.getItem("aang-inplay")||"[]").filter(n=>D.some(r=>r[1]===n)))}catch(e){}
+try{st.flip=localStorage.getItem("aang-flipped")==="1"}catch(e){}
+const saveUsed=()=>{try{localStorage.setItem("aang-inplay",JSON.stringify([...used]))}catch(e){}};
+function chips(el,list,set){el.innerHTML=list.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="false">${l}</button>`).join("");
+ el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k));render()}}
+chips($("prob"),PROB,st.tags);chips($("need"),NEED,st.tags);
+chips($("mvs"),[...new Set(D.map(r=>r[0]))].sort((a,b)=>a-b).map(n=>[String(n),String(n)]),st.mv);
+const sub=mv=>mv<=2?"cheap":mv<=4?"middle":"big";
+function draws(){
+ const has=n=>used.has(n);
+ const perm=D.filter(r=>r[4]!=="k"&&r[7]!=="i"&&r[7]!=="s"&&has(r[1]));
+ const crea=perm.filter(r=>r[8]);
+ const pw=r=>parseInt(r[8],10)||0;
+ let mv=0,top="",w=0;
+ perm.forEach(r=>{if(r[0]>mv){mv=r[0];top=r[1]}});
+ crea.forEach(r=>{if(!r[9])w=Math.max(w,pw(r))});
+ if(st.flip){if(4>mv){mv=4;top="Aang"}w=Math.max(w,6)}
+ if(!st.flip&&!perm.length){$("draws").innerHTML='Counters: <small>switch Aang to flipped and tap "Mark in play" on your permanents. It works out Aang\'s commander damage and how much Rush of Knowledge draws.</small>';return}
+ const n=1+crea.length,legends=1+crea.filter(r=>r[10]).length;
+ let p=st.flip?6:4,ds=false;
+ if(has("Jodah, the Unifier"))p+=legends;
+ if(has("Jetmir, Nexus of Revels")){p+=(n>=3)+(n>=6)+(n>=9);if(n>=9)ds=true}
+ if(has("Xenagos, God of Revels"))p*=2;
+ p+=["Noble Hierarch","Ignoble Hierarch","Rafiq of the Many"].filter(has).length;
+ if(has("Rafiq of the Many"))ds=true;
+ const dmg=p*(ds?2:1);
+ $("draws").innerHTML=`Aang attacking alone: ${dmg} commander damage <small>(${p} power${ds?", double strike":""}${dmg>=21?", that kills a player":""})</small>`+
+  (has("Saskia the Unyielding")?`<br>Saskia: ${dmg} more damage to her chosen player`:"")+
+  `<br>Rush of Knowledge: draw ${mv} · Wildspeaker: draw ${w} <small>(counts cards you marked, not tokens)</small>`;
+}
+function topbar(){
+ document.querySelectorAll("#side .chip").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.k==="flip")===st.flip));
+ document.querySelectorAll("#loc .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===st.loc));
+ const sp=D.filter(spell),free=sp.filter(r=>isFree(r[2])).length;
+ let t=st.loc?LOC[st.loc].tip:st.flip?`<b>Aang is flipped:</b> ${free} of your ${sp.length} spells are free now. "Now" on each card shows what it costs.`:"<b>Aang is on his front side.</b> Tap where Moonmist is to see the cards that get it to you.";
+ if(st.loc&&st.flip)t+=" (Aang is already flipped, so this matters only if he leaves the battlefield.)";
+ $("tip").innerHTML=t;draws();
+}
+function card(r){
+ const[,n,cost,d,c,t,note,k,pt]=r,tags=t.split(" ");
+ let cl='<span class="cost">';
+ if(cost){cl+=pips(parse(cost));if(st.flip&&c!=="k"){const a=aang(cost);cl+=(!a.g&&!a.p.length)?'<span class="free">Now free</span>':`<span class="now">Now</span>${pips(a)}`}}
+ cl+="</span>";
+ const b=(KIND[k]||"")+(pt?`<span class="badge">${pt}</span>`:"")+(GC.includes(n)?'<span class="badge gc">Game Changer</span>':"")+(tags.includes("exile")?'<span class="badge ex">Exiles it</span>':"");
+ return `<div class="c${c==="m"?" mm":""}${k==="i"?" i":""}${used.has(n)?" used":""}"><span class="dot ${c}" title="${C[c]}"></span><span class="nm"><a href="${url(n)}" target="_blank" rel="noopener">${esc(n)}</a>${b}</span>${cl}<span>${esc(d)}</span>${note?`<span class="note">${esc(note)}</span>`:""}<button class="use" data-n="${esc(n)}" aria-pressed="${used.has(n)}">${used.has(n)?"In play ✓":"Mark in play"}</button></div>`;
+}
+function render(){
+ topbar();
+ const q=st.q.trim().toLowerCase(),lt=st.loc?LOC[st.loc].tags:null;
+ const hit=D.filter(([mv,n,cost,d,c,t,note])=>{
+  if(st.hide&&used.has(n))return false;
+  if(st.mv.size&&!st.mv.has(String(mv)))return false;
+  const tags=t.split(" ");
+  if(lt&&!lt.some(x=>tags.includes(x)))return false;
+  for(const k of st.tags)if(!tags.includes(k))return false;
+  if(q){const hay=(n+" "+d+" "+t+" "+C[c]+" "+(note||"")).toLowerCase();return q.split(/\s+/).every(w=>hay.includes(w.replace(/s$/,"")))}
+  return true});
+ $("count").textContent=(hit.length===D.length?`All ${D.length} cards`:`${hit.length} of ${D.length} cards`)+(used.size?` · ${used.size} in play`:"");
+ $("resetUsed").textContent=used.size?`Reset (${used.size})`:"Reset";
+ if(!hit.length){$("out").innerHTML='<p class="empty">No card matches. Try fewer filters.</p>';return}
+ const by={};hit.forEach(r=>(by[r[0]]=by[r[0]]||[]).push(r));
+ $("out").innerHTML=Object.keys(by).sort((a,b)=>a-b).map(mv=>`<div class="mvh">MV ${mv}<small>${mv==="0"?"land":sub(+mv)}</small></div><div class="cards">`+
+  by[mv].sort((a,b)=>ORD.indexOf(a[4])-ORD.indexOf(b[4])).map(card).join("")+"</div>").join("")
+  +`<div class="key">${Object.entries(C).map(([k,l])=>`<span><i class="${k}"></i>${l}</span>`).join("")}</div>`;
+}
+const list=[...D.filter(r=>r[4]!=="k").map(r=>"1 "+r[1]),...LANDS.map(n=>"1 "+n)];
+const all=["1 Avatar Aang",...list];
+$("list").textContent=list.join("\n");
+const cp=(id,arr,label)=>{$(id).onclick=async e=>{const b=e.currentTarget;$("list").textContent=arr.join("\n");try{await navigator.clipboard.writeText(arr.join("\n"));b.textContent="Copied ✓"}catch(x){const s=getSelection(),rg=document.createRange();rg.selectNodeContents($("list"));s.removeAllRanges();s.addRange(rg);b.textContent="Selected, press copy"}setTimeout(()=>b.textContent=label,2500)}};
+cp("copy",list,"Copy for Moxfield (99)");cp("copyAll",all,"Copy all 100");
+$("side").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;st.flip=b.dataset.k==="flip";try{localStorage.setItem("aang-flipped",st.flip?"1":"0")}catch(x){}render()};
+$("loc").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;st.loc=st.loc===b.dataset.k?null:b.dataset.k;render()};
+$("q").addEventListener("input",e=>{st.q=e.target.value;render()});
+$("out").addEventListener("click",e=>{const b=e.target.closest(".use");if(!b)return;const n=b.dataset.n;used.has(n)?used.delete(n):used.add(n);saveUsed();render()});
+$("hideUsed").onclick=e=>{st.hide=!st.hide;e.currentTarget.setAttribute("aria-pressed",st.hide);render()};
+$("resetUsed").onclick=()=>{used.clear();saveUsed();render()};
+$("clr").onclick=()=>{st.q="";$("q").value="";st.loc=null;st.tags.clear();st.mv.clear();document.querySelectorAll("#prob .chip,#need .chip,#mvs .chip").forEach(b=>b.setAttribute("aria-pressed","false"));render()};
+render();
+}
+</script>
+</body>
+</html>

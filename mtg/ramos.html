@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramos card finder</title>
+<meta name="claude:search" content="A searchable quick-reference for a Ramos, Dragon Engine five-color Magic: The Gathering Commander deck built around big mana rocks, mana boosters and giant X spells, made for Bracket 2. Type a word or tap a problem or need to see which cards answer it, grouped by mana value. Type how much mana you have to see the X you get for every X spell. Mark cards in play during a game. Large, high-contrast text with links to each card on Scryfall. Buttons at the top lead back to the deck hub and to the deck guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quick, calm table-side lookup, readable mid-game on a phone
+   IDEA: the dragon's hoard ledger: how much mana, how big an X
+   PICTURE: the live filter and the X counter on each card
+   COLOUR and TYPE: dark bronze ground, warm cards, one gold accent; Atkinson Hyperlegible, large
+   LAYOUT: one column, mana box, search and chips on top, results by mana value */
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#16120c);--card:light-dark(#ffffff,#221c13);--ink:light-dark(#1b160e,#f6efe2);--soft:light-dark(#5e5443,#c2b49b);--line:light-dark(#ddd2bd,#3d3324);--acc:light-dark(#9a6400,#f0b341);--chip:light-dark(#ece3d1,#2e261a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 60px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px}
+.search{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 12px;border-bottom:2px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center}
+input{flex:1;font:inherit;font-size:20px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+#mana{flex:0 0 120px;font-weight:700;text-align:center}
+.manal{font-weight:700;font-size:17px}
+input:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.clear{font:inherit;font-size:17px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:48px}
+.lab{font-size:15px;font-weight:700;color:var(--soft);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:17px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid transparent;background:var(--chip);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--bg);font-weight:700}
+.mv .chip{min-width:48px}
+.count{margin:16px 0 4px;color:var(--soft);font-size:17px}
+.mvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:26px 0 8px;font-size:26px;font-weight:700}
+.mvh small{font-size:16px;font-weight:400;color:var(--soft)}
+.cards{display:grid;gap:10px}
+.c{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start}
+.c.x{border-color:var(--acc)}
+.c.i{border-style:dashed}
+.use{grid-column:3;grid-row:1/span 3;align-self:center;font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;white-space:nowrap}
+.use[aria-pressed=true]{background:var(--soft);color:var(--bg);font-weight:700}
+.c.used{opacity:.5}.c.used .nm a{text-decoration:line-through}
+.usebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 4px}.usebar .count{margin:0;flex:1}
+@media(max-width:600px){.c{grid-template-columns:auto 1fr}.use{grid-column:2;grid-row:auto;justify-self:start}}
+.dot{width:16px;height:16px;border-radius:50%;margin-top:8px;grid-row:span 2}
+.c a{font-size:21px;font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
+.note{grid-column:2;font-size:16px;color:var(--soft)}
+.xv{grid-column:2;font-size:18px;font-weight:700;color:var(--acc)}
+.r{background:#8a8f98}.b{background:#e8b500}.m{background:#e87a1e}.t{background:#1fa3a0}.y{background:#d8423a}.p{background:#3b7dd8}.w{background:#8a5cd6}.v{background:linear-gradient(90deg,#f5edc9,#3d7ad8,#2a2530,#d8423a,#2f9a47)}.k{background:#3a9a3e}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px;color:var(--soft);margin:22px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.empty{padding:30px 0;color:var(--soft)}
+.nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.badge{font-size:15px;font-weight:700;padding:2px 10px;border-radius:999px;border:2px solid var(--line);color:var(--soft);white-space:nowrap}
+.badge.xb{border-color:var(--acc);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>.navb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.navb a{display:inline-flex;align-items:center;min-height:46px;padding:6px 16px;border-radius:12px;font-weight:700;font-size:18px;text-decoration:none;color:inherit;background:rgba(127,127,127,.2);border:2px solid rgba(127,127,127,.4)}.navb a:hover{text-decoration:underline}</style><nav class="navb" aria-label="Deck links"><a href="./">← My Commander decks</a><a href="https://claude.ai/artifact/GPjLk1RAfwq4iatDf73TDM" target="_blank" rel="noopener">Deck guide</a></nav>
+<h1>Ramos card finder</h1>
+<p class="sub">Tap a problem or type a word. Ramos gets a counter for each color of every spell you cast. Once a turn, remove 5 counters for 10 mana. Type how much mana you have to see the X you get. Gold-edged cards are X spells. Bracket 2: no Game Changers.</p>
+<div class="search">
+ <div class="row"><span class="manal">My mana</span><input id="mana" type="number" inputmode="numeric" min="0" max="999" placeholder="e.g. 25" aria-label="How much mana you have"><button class="clear" id="mclr">Clear</button></div>
+ <div class="row" style="margin-top:10px"><input id="q" type="search" placeholder="Search, e.g. drain, rock, draw" aria-label="Search cards"><button class="clear" id="clr">Clear</button></div>
+ <div class="lab">Problem to answer</div>
+ <div class="chips" id="prob"></div>
+ <div class="lab">What I need</div>
+ <div class="chips" id="need"></div>
+ <div class="lab">Mana value (X counts as 0)</div>
+ <div class="chips mv" id="mvs"></div>
+</div>
+<div class="usebar"><p class="count" id="count" aria-live="polite"></p><button class="chip" id="hideUsed" aria-pressed="false">Hide in play</button><button class="clear" id="resetUsed">Reset</button></div>
+<div id="out"></div>
+</div>
+<script>
+{
+const C={r:"Mana rock or dork",b:"Mana booster",m:"Big-turn mana",t:"Cards",y:"Removal",p:"Protect or counter",w:"X finisher",v:"Five-color",k:"Commander"};
+// [mv, name, description, role, tags, note, kind, xbase, xmult, xnote]  kind: x = X spell, i = instant, s = sorcery
+const D=[
+[6,"Ramos, Dragon Engine","Your commander. 4/4 flyer. +1/+1 counter per color of each spell you cast. Remove 5: add WWUUBBRRGG","k","ramp win","Once each turn. Multicolor spells give more counters."],
+[1,"Birds of Paradise","0/1 flyer. Taps for any color","r","rock ramp","Turn 1 play."],
+[1,"Delighted Halfling","Taps for colorless, or any color for a legendary spell. Can't be countered","r","rock ramp","Ramos, Garth and Jaya's Immolating Inferno are legendary."],
+[2,"Bloom Tender","Taps for one mana of each color among your permanents","r","rock ramp","With Leyline of the Guildpact out, it taps for all five."],
+[2,"Arcane Signet","Taps for one mana of any of your colors","r","rock ramp"],
+[2,"Mind Stone","Taps for 1 colorless. 1, tap, sacrifice: draw a card","r","rock ramp draw"],
+[2,"Incubation Druid","Taps for a color your lands could make; 3 of it with a +1/+1 counter","r","rock ramp"],
+[3,"Idyllic Tutor","Search your deck for an enchantment and put it in your hand","t","tutor draw","Best targets: Unbound Flourishing, Mana Reflection, Leyline of the Guildpact.","s"],
+[1,"Esper Sentinel","Opponent's first noncreature spell each turn: you draw unless they pay X (its power)","t","draw"],
+[1,"Ponder","Look at the top 3, reorder or shuffle, then draw","t","draw","","s"],
+[1,"Brainstorm","Draw 3, then put 2 back on top","t","draw","","i"],
+[2,"Night's Whisper","Draw 2, lose 2 life","t","draw","","s"],
+[2,"Sign in Blood","Target player draws 2 and loses 2 life","t","draw","","s"],
+[2,"Arcane Denial","Counter a spell; its owner draws 2, you draw 1","p","spell protect","","i"],
+[1,"Sol Ring","Taps for 2 colorless","r","rock ramp","Works with Forsaken Monument for 3."],
+[7,"Chromatic Orrery","Taps for 5 mana of any color. 5, tap: draw a card per color among your permanents","r","rock ramp draw"],
+[5,"Timeless Lotus","Enters tapped. Taps for WUBRG","r","rock ramp"],
+[5,"Gilded Lotus","Taps for 3 mana of one color","r","rock ramp"],
+[4,"Thran Dynamo","Taps for 3 colorless","r","rock ramp"],
+[4,"Empowered Autogenerator","Enters tapped. Each tap adds a counter, then makes mana equal to its counters","r","rock ramp","Grows by 1 mana every turn."],
+[0,"Astral Cornucopia","Costs XXX. Enters with X counters, taps for 1 mana of any color per counter","r","rock ramp","","x",0,3,"counters"],
+[4,"Hedron Archive","Taps for 2 colorless. 2, tap, sacrifice: draw 2","r","rock ramp draw"],
+[3,"Chromatic Lantern","Taps for any color. Your lands tap for any color","r","rock ramp"],
+[3,"Coalition Relic","Taps for any color, or store a charge counter for 2 mana next turn","r","rock ramp"],
+[0,"Everflowing Chalice","Multikicker 2: enters with a charge counter per kick. Taps for 1 colorless per counter","r","rock ramp","Works with Forsaken Monument.","x",0,2,""],
+[4,"Unwinding Clock","Your artifacts untap during each other player's untap step","r","rock ramp","Your rocks are ready on every turn."],
+[2,"Doubling Cube","3, tap: double the mana you have","r","rock ramp booster"],
+[6,"Dreamstone Hedron","Taps for 3 colorless. 3, tap, sacrifice: draw 3","r","rock ramp draw","Tapping for mana and drawing both need the tap. Pick one, or untap it with Unwinding Clock."],
+[3,"Orzhov Locket","Taps for white or black. W/B x4, tap, sacrifice: draw 2","r","rock ramp draw"],
+[3,"Izzet Locket","Taps for blue or red. U/R x4, tap, sacrifice: draw 2","r","rock ramp draw"],
+[7,"Nyxbloom Ancient","5/5 trample. Permanents you tap for mana make triple","b","booster ramp"],
+[6,"Mana Reflection","Permanents you tap for mana make double","b","booster ramp"],
+[5,"Forsaken Monument","Tap a permanent for colorless: add 1 more colorless","b","booster ramp","Only 1 extra, even if it made several."],
+[7,"Zendikar Resurgent","Lands make 1 extra mana. Cast a creature: draw a card","b","booster ramp draw"],
+[5,"Mirari's Wake","Lands make 1 extra mana. Your creatures get +1/+1 and vigilance","b","booster ramp"],
+[7,"Brass's Bounty","A Treasure for each land you control","m","ramp","Treasures are ready right away.","s"],
+[5,"Garth One-Eye","5/5. Tap: make a copy of Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth or Black Lotus, and you may cast it (you pay its cost)","v","five draw ramp xspell","Each name only once. Braingeyser is an X draw spell; Black Lotus copy is 3 free mana. Needs haste to tap the turn he arrives."],
+[4,"Leyline of the Guildpact","Start the game with it if it's in your opening hand. Your nonland permanents are all colors; your lands are every basic land type","v","five ramp","Every land taps for any color, and Last Stand counts every land five times."],
+[5,"Last Stand","Opponent loses 2 per Swamp, damage per Mountain, Saproling per Forest, 2 life per Plains, scry per Island then draw","v","five drain damage creature token draw","Triomes and shock lands have land types, so they count.","s"],
+[1,"Mystic Remora","Opponent casts a noncreature spell: you draw unless they pay 4","t","draw","Upkeep cost grows each turn. Let it go after a few turns."],
+[3,"Phyrexian Arena","Draw an extra card each turn, lose 1 life","t","draw"],
+[2,"Sylvan Library","Look at the top 3 each draw step, pay 4 life per extra card kept","t","draw"],
+[3,"Blue Sun's Zenith","Costs X+UUU. Target player draws X","t","draw","Instant. Shuffles itself back into your deck.","x",3,1,""],
+[2,"Damnable Pact","Costs X+BB. Target player draws X and loses X life","t","draw win","Can target an opponent at low life.","x",2,1,""],
+[1,"Swords to Plowshares","Exiles a creature, its owner gains life","y","creature","","i"],
+[1,"Path to Exile","Exiles a creature, its owner gets a basic land","y","creature","","i"],
+[3,"Anguished Unmaking","Exiles any nonland permanent, you lose 3 life","y","creature artifact enchantment planeswalker","","i"],
+[2,"Assassin's Trophy","Destroys any permanent, its owner gets a basic land","y","creature artifact enchantment planeswalker land","","i"],
+[6,"Austere Command","Choose two: destroy all artifacts, all enchantments, creatures 3 or less, or creatures 4 or more","y","wipe creature artifact enchantment","Pick the halves that miss your board.","s"],
+[2,"Counterspell","Counters any spell","p","spell protect","","i"],
+[2,"Heroic Intervention","Your permanents get hexproof and indestructible this turn","p","protect wipe","","i"],
+[2,"Boros Charm","Choose one: 4 damage to a player, your permanents are indestructible this turn, or a creature gets double strike","p","protect wipe damage","Saves your rocks from a board wipe.","i"],
+[2,"Lightning Greaves","Equipped creature gets haste and shroud. Equip 0","p","protect"],
+[2,"Swiftfoot Boots","Equipped creature gets haste and hexproof","p","protect"],
+[2,"Finale of Glory","Costs X+WW. X 2/2 Soldiers. X 10+: also X 4/4 flying Angels","w","win token","Tokens can't attack this turn. Follow with Finale of Devastation for haste.","x",2,1,""],
+[2,"White Sun's Twilight","Costs X+WW. Gain X life, X 1/1 Mites. X 5+: destroy all other creatures","w","wipe creature token","Also destroys Ramos. Mites can't block.","x",2,1,"",],
+[4,"Debt to the Deathless","Costs X+WWBB. Each opponent loses 2X, you gain that much","w","win drain","X=20 beats a table at 40.","x",4,1,""],
+[2,"Exsanguinate","Costs X+BB. Each opponent loses X, you gain that much","w","win drain","X=40 beats a table at 40.","x",2,1,""],
+[2,"Torment of Hailfire","Costs X+BB. X times: each opponent sacrifices, discards or loses 3","w","win drain","","x",2,1,""],
+[1,"Crackle with Power","Costs XXX+R. 5X damage to each of up to X targets","w","win damage creature planeswalker","X=8 hits up to 8 targets for 40.","x",1,3,""],
+[3,"Villainous Wealth","Costs X+BGU. Opponent exiles top X, you cast them free","w","win","","x",3,1,""],
+[2,"Finale of Devastation","Costs X+GG. Put a creature up to X from deck into play. X 10+: your creatures get +X/+X and haste","w","win tutor","","x",2,1,""],
+[0,"Walking Ballista","Costs XX. Enters with X counters. 4: add a counter. Remove one: 1 damage anywhere","w","win damage creature","","x",0,2,""],
+[3,"Unbound Flourishing","Permanent X spells: double X. Instant and sorcery X spells: copy them","w","win booster","Copies Exsanguinate, Crackle and Debt.","",0,0,""]
+];
+const PROB=[["creature","Creatures"],["artifact","Artifacts"],["enchantment","Enchantments"],["planeswalker","Planeswalkers"],["spell","Spells"],["land","Lands"]];
+D.forEach(r=>{if(r[6]==="x"||r[1]==="Hydra Broodmaster")r[4]+=" xspell"});
+const NEED=[["xspell","X spells"],["tutor","Tutor"],["five","Five-color"],["rock","Rock"],["booster","Booster"],["ramp","Ramp"],["draw","Cards"],["protect","Protect"],["wipe","Board wipe"],["win","Win"],["drain","Drain"],["damage","Damage"],["token","Tokens"]];
+const KIND={x:'<span class="badge xb">X spell</span>',i:'<span class="badge">Instant</span>',s:'<span class="badge">Sorcery</span>'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const url=n=>"https://scryfall.com/search?q="+encodeURIComponent('!"'+n+'"');
+const st={tags:new Set(),mv:new Set(),q:"",hide:false,mana:null};
+let used=new Set();try{used=new Set(JSON.parse(localStorage.getItem("ramos-inplay")||"[]"))}catch(e){}
+const saveUsed=()=>{try{localStorage.setItem("ramos-inplay",JSON.stringify([...used]))}catch(e){}};
+function chips(el,list,set){el.innerHTML=list.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="false">${l}</button>`).join("");
+ el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k));render()}}
+chips($("prob"),PROB,st.tags);chips($("need"),NEED,st.tags);
+chips($("mvs"),[0,1,2,3,4,5,6,7,8,10].map(n=>[String(n),String(n)]),st.mv);
+const sub=mv=>mv==0?"pure X":mv<=2?"cheap base cost":mv<=4?"middle":"big";
+const order={k:0,x:1,"":2,i:3,s:4};
+function xline(r){const[, n,,,,, ,base,mult]=r;if(!mult||st.mana==null)return"";
+ if(n==="Hydra Broodmaster")return `<span class="xv">With ${st.mana} mana, monstrosity X = ${Math.max(0,Math.floor((st.mana-1)/2))}</span>`;
+ const x=Math.floor((st.mana-base)/mult);return x<0?`<span class="xv">Not enough mana yet (needs ${base+mult})</span>`:`<span class="xv">With ${st.mana} mana: X = ${x}</span>`}
+function render(){
+ const q=st.q.trim().toLowerCase();
+ const hit=D.filter(([mv,n,d,c,t,note])=>{
+  if(st.hide&&used.has(n))return false;
+  if(st.mv.size&&!st.mv.has(String(mv)))return false;
+  const tags=t.split(" ");
+  for(const k of st.tags)if(!tags.includes(k))return false;
+  if(q){const hay=(n+" "+d+" "+t+" "+C[c]+" "+(note||"")).toLowerCase();return q.split(/\s+/).every(w=>hay.includes(w.replace(/s$/,"")))}
+  return true});
+ $("count").textContent=(hit.length===D.length?`All ${D.length} spells`:`${hit.length} of ${D.length} spells`)+(used.size?` · ${used.size} in play`:"");$("resetUsed").textContent=used.size?`Reset (${used.size})`:"Reset";
+ if(!hit.length){$("out").innerHTML='<p class="empty">No card matches. Try fewer filters.</p>';return}
+ const by={};hit.forEach(r=>(by[r[0]]=by[r[0]]||[]).push(r));
+ $("out").innerHTML=Object.keys(by).sort((a,b)=>a-b).map(mv=>`<div class="mvh">MV ${mv}<small>${sub(mv)}</small></div><div class="cards">`+
+  by[mv].sort((a,b)=>order[a[3]==="k"?"k":(a[6]||"")]-order[b[3]==="k"?"k":(b[6]||"")]).map(r=>{const[,n,d,c,,note,k]=r;return `<div class="c${k==="x"?" x":k==="i"?" i":""}${used.has(n)?" used":""}"><span class="dot ${c}" title="${C[c]}"></span><span class="nm"><a href="${url(n)}" target="_blank" rel="noopener">${esc(n)}</a>${KIND[k]||""}</span><span>${esc(d)}</span>${note?`<span class="note">${esc(note)}</span>`:""}${xline(r)}<button class="use" data-n="${esc(n)}" aria-pressed="${used.has(n)}">${used.has(n)?"In play ✓":"Mark in play"}</button></div>`}).join("")+"</div>").join("")
+  +`<div class="key">${Object.entries(C).map(([k,l])=>`<span><i class="${k}"></i>${l}</span>`).join("")}</div>`;
+}
+$("q").addEventListener("input",e=>{st.q=e.target.value;render()});
+$("mana").addEventListener("input",e=>{const v=parseInt(e.target.value,10);st.mana=isNaN(v)?null:Math.max(0,v);render()});
+$("mclr").onclick=()=>{$("mana").value="";st.mana=null;render()};
+$("out").addEventListener("click",e=>{const b=e.target.closest(".use");if(!b)return;const n=b.dataset.n;used.has(n)?used.delete(n):used.add(n);saveUsed();render()});
+$("hideUsed").onclick=e=>{st.hide=!st.hide;e.currentTarget.setAttribute("aria-pressed",st.hide);render()};
+$("resetUsed").onclick=()=>{used.clear();saveUsed();render()};
+$("clr").onclick=()=>{st.q="";$("q").value="";st.tags.clear();st.mv.clear();document.querySelectorAll("#prob .chip,#need .chip,#mvs .chip").forEach(b=>b.setAttribute("aria-pressed","false"));render()};
+render();
+}
+</script>
+</body>
+</html>
